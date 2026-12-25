@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>利用 Android 16 标准 API 实现通用实况窗胶囊 - 🐾白墨🐾Whiteink🐾</title>
+  <meta name="description" content="解析 Android 16 标准实况通知 API 的设计思路与多系统胶囊常驻实现细节。">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('whiteink_theme') || '{}');
+        var root = document.documentElement;
+        if (typeof saved.h === 'number') root.style.setProperty('--accent-h', saved.h);
+        if (typeof saved.s === 'number') root.style.setProperty('--accent-s', saved.s + '%');
+        if (typeof saved.l === 'number') root.style.setProperty('--accent-l', saved.l + '%');
+        if (saved.mode === 'dark') root.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/common.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <button class="mobile-dock-trigger glass-pill" type="button" id="sidebarToggle" aria-label="打开左侧导航菜单" aria-controls="leftSidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <line x1="4" y1="7" x2="20" y2="7"></line>
+      <line x1="4" y1="12" x2="16" y2="12"></line>
+      <line x1="4" y1="17" x2="20" y2="17"></line>
+    </svg>
+    <span>导航</span>
+  </button>
+  <div class="sidebar-scrim" id="sidebarScrim" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside class="glass-sidebar glass-card" id="leftSidebar" aria-label="主导航">
+      <div class="sidebar-header">
+        <a class="brand-card" href="../index.html">
+          <div class="avatar-ring">
+            <img class="brand-avatar" src="https://q.qlogo.cn/headimg_dl?dst_uin=3298166501&spec=640&img_type=jpg" alt="🐾白墨🐾Whiteink🐾 头像" referrerpolicy="no-referrer" onerror="this.src='../assets/img/favicon.svg'">
+            <span class="status-dot"></span>
+          </div>
+          <div class="brand-meta">
+            <strong class="brand-name">🐾白墨🐾Whiteink🐾</strong>
+            <span class="brand-tagline">一个玩机的Furry</span>
+          </div>
+        </a>
+        <button class="sidebar-collapse-btn" type="button" id="tabletExpandBtn" aria-label="展开或收起侧边栏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+      </div>
+
+      <nav class="side-nav" aria-label="页面菜单">
+        <a class="nav-item" href="../index.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20a1 1 0 0 0 1 1h4v-5.5a1.5 1.5 0 0 1 3 0V21h4a1 1 0 0 0 1-1V9.5"></path></svg></span><span class="nav-label">首页</span></a>
+        <a class="nav-item" href="../projects/index.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="7" rx="2"></rect><rect x="13" y="4" width="8" height="7" rx="2"></rect><rect x="3" y="13" width="8" height="7" rx="2"></rect><rect x="13" y="13" width="8" height="7" rx="2"></rect></svg></span><span class="nav-label">项目</span></a>
+        <a class="nav-item active" href="./index.html" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l4 4v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"></path><path d="M14 4v4h4"></path><line x1="8.5" y1="12" x2="15.5" y2="12"></line><line x1="8.5" y1="16" x2="13.5" y2="16"></line></svg></span><span class="nav-label">笔记</span></a>
+        <a class="nav-item" href="../about.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg></span><span class="nav-label">关于</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-widget glass-inset" aria-label="主色调自由调节">
+          <div class="theme-widget-head">
+            <span class="theme-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="9.5" cy="9.5" r="1.2" fill="currentColor"></circle><circle cx="14.5" cy="9.5" r="1.2" fill="currentColor"></circle><circle cx="12" cy="14.5" r="1.2" fill="currentColor"></circle></svg><span>液态配色</span></span>
+            <button class="mode-toggle-btn" type="button" id="themeModeToggle" aria-label="切换浅色或深色液态玻璃"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path></svg></button>
+          </div>
+          <div class="swatch-row"><button class="swatch-btn" type="button" data-h="206" data-s="88" data-l="62" title="淡蓝" style="--sw: hsl(206 88% 62%);"></button><button class="swatch-btn" type="button" data-h="188" data-s="82" data-l="54" title="冰川青" style="--sw: hsl(188 82% 54%);"></button><button class="swatch-btn" type="button" data-h="248" data-s="80" data-l="68" title="晴空紫" style="--sw: hsl(248 80% 68%);"></button><button class="swatch-btn" type="button" data-h="338" data-s="82" data-l="68" title="樱花粉" style="--sw: hsl(338 82% 68%);"></button><button class="swatch-btn" type="button" data-h="156" data-s="70" data-l="52" title="薄荷绿" style="--sw: hsl(156 70% 52%);"></button><button class="swatch-btn" type="button" data-h="28" data-s="88" data-l="60" title="琥珀橙" style="--sw: hsl(28 88% 60%);"></button></div>
+          <label class="hue-slider-wrap"><span class="sr-only">自定义色相</span><input class="hue-slider" id="accentHueSlider" type="range" min="0" max="360" value="206"></label>
+          <div class="theme-widget-foot"><span class="hue-readout" id="hueReadout">淡蓝 · 206°</span><button class="reset-theme-btn" type="button" id="resetThemeBtn">恢复淡蓝</button></div>
+        </div>
+        <div class="sidebar-site-id">白墨(Whiteink)工作室</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <nav class="breadcrumb-bar glass-card glass-compact" aria-label="页面路径">
+        <div class="breadcrumb-links">
+          <a href="../index.html">首页</a>
+          <span>/</span>
+          <a href="./index.html">笔记</a>
+          <span>/</span>
+          <span aria-current="page">Android 16 实况窗 API</span>
+        </div>
+        <a class="glass-pill back-pill" href="./index.html">← 返回笔记列表</a>
+      </nav>
+
+      <article class="glass-card article-card">
+        <div class="project-badges" style="justify-content: flex-start;">
+          <span class="glass-chip">Android 开发</span>
+          <span class="glass-chip">Android 16</span>
+        </div>
+        <h1 class="detail-title">利用 Android 16 标准 API 实现通用实况窗胶囊</h1>
+        <p class="detail-lead">为什么以前的实况窗只能适配单一厂商，而 Android 16 带来了跨系统的转机？</p>
+
+        <div class="article-body">
+          <h2>一、从厂商私有到系统标准</h2>
+          <p>在 Android 15 及更早版本中，各家国产系统（如 ColorOS、HyperOS、OriginOS 等）的流体云 / 实况窗大多依赖厂商私有 SDK 与应用白名单，普通独立开发者很难直接调用。到了 Android 16，原生框架正式引入了面向状态栏与锁屏的 <code>Promoted / Live Updates</code> 标准实况通知机制。</p>
+
+          <h2>二、常驻自定义胶囊的关键要点</h2>
+          <ul class="feature-list">
+            <li><strong>通知属性合规：</strong>正确配置 <code>setOngoing(true)</code>、短关键文案（Short Critical Text）与高优先级通道，让系统识别为持续进行中的实况任务。</li>
+            <li><strong>权限引导：</strong>引导用户在系统设置中开启通知与实况通知权限，避免后台被策略静默回收。</li>
+            <li><strong>多系统兼容兜底：</strong>针对不同 ROM 对胶囊宽度的截断规则，将核心文字保持精炼，并把完整内容放在展开态卡片中展示。</li>
+          </ul>
+
+          <div class="callout-glass glass-inset">
+            <strong>开源项目体验</strong>
+            <span>完整实现已开源在 <strong>安卓实况窗 (Android Live Window)</strong> 项目中，详情页还内置了交互式胶囊预览器，欢迎试玩与提 PR！</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a class="glass-btn glass-btn-primary" href="../projects/android-live-window.html">体验项目详情与胶囊预览 →</a>
+          <a class="glass-btn" href="https://github.com/Whiteink666/ColorOS-" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+        </div>
+      </article>
+
+      <footer class="site-footer glass-card glass-compact">
+        <p class="footer-copy">© 2026 🐾白墨🐾Whiteink🐾丨白墨(Whiteink)工作室</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="../assets/js/common.js"></script>
+</body>
+</html>

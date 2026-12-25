@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>项目名称 - 🐾白墨🐾Whiteink🐾丨白墨(Whiteink)工作室</title>
+  <meta name="description" content="项目独立详情页标准模板，复制本文件即可快速新增项目详情页。">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('whiteink_theme') || '{}');
+        var root = document.documentElement;
+        if (typeof saved.h === 'number') root.style.setProperty('--accent-h', saved.h);
+        if (typeof saved.s === 'number') root.style.setProperty('--accent-s', saved.s + '%');
+        if (typeof saved.l === 'number') root.style.setProperty('--accent-l', saved.l + '%');
+        if (saved.mode === 'dark') root.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/common.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <button class="mobile-dock-trigger glass-pill" type="button" id="sidebarToggle" aria-label="打开左侧导航菜单" aria-controls="leftSidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <line x1="4" y1="7" x2="20" y2="7"></line>
+      <line x1="4" y1="12" x2="16" y2="12"></line>
+      <line x1="4" y1="17" x2="20" y2="17"></line>
+    </svg>
+    <span>导航</span>
+  </button>
+  <div class="sidebar-scrim" id="sidebarScrim" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside class="glass-sidebar glass-card" id="leftSidebar" aria-label="主导航">
+      <div class="sidebar-header">
+        <a class="brand-card" href="../index.html">
+          <div class="avatar-ring">
+            <img class="brand-avatar" src="https://q.qlogo.cn/headimg_dl?dst_uin=3298166501&spec=640&img_type=jpg" alt="🐾白墨🐾Whiteink🐾 头像" referrerpolicy="no-referrer" onerror="this.src='../assets/img/favicon.svg'">
+            <span class="status-dot"></span>
+          </div>
+          <div class="brand-meta">
+            <strong class="brand-name">🐾白墨🐾Whiteink🐾</strong>
+            <span class="brand-tagline">一个玩机的Furry</span>
+          </div>
+        </a>
+        <button class="sidebar-collapse-btn" type="button" id="tabletExpandBtn" aria-label="展开或收起侧边栏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+      </div>
+
+      <nav class="side-nav" aria-label="页面菜单">
+        <a class="nav-item" href="../index.html"><span class="nav-label">首页</span></a>
+        <a class="nav-item active" href="./index.html" aria-current="page"><span class="nav-label">项目</span></a>
+        <a class="nav-item" href="../notes/index.html"><span class="nav-label">笔记</span></a>
+        <a class="nav-item" href="../about.html"><span class="nav-label">关于</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-site-id">白墨(Whiteink)工作室</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <nav class="breadcrumb-bar glass-card glass-compact" aria-label="页面路径">
+        <div class="breadcrumb-links">
+          <a href="../index.html">首页</a>
+          <span>/</span>
+          <a href="./index.html">项目</a>
+          <span>/</span>
+          <span aria-current="page">项目名称占位</span>
+        </div>
+        <a class="glass-pill back-pill" href="./index.html">← 返回项目列表</a>
+      </nav>
+
+      <article class="glass-card detail-hero">
+        <div class="detail-hero-head">
+          <div class="detail-title-group">
+            <div class="project-badges">
+              <span class="glass-chip">分类标签</span>
+            </div>
+            <h1 class="detail-title">项目名称</h1>
+            <p class="detail-lead">一句话项目简介</p>
+          </div>
+        </div>
+        <div class="detail-meta-grid">
+          <div class="meta-tile glass-inset"><span class="meta-label">适用平台</span><strong>Android</strong></div>
+          <div class="meta-tile glass-inset"><span class="meta-label">版本状态</span><strong>开发中 / 已发布</strong></div>
+          <div class="meta-tile glass-inset"><span class="meta-label">维护者</span><strong>🐾白墨🐾Whiteink🐾</strong></div>
+          <div class="meta-tile glass-inset"><span class="meta-label">开源仓库</span><strong>Whiteink666/...</strong></div>
+        </div>
+        <div class="hero-actions">
+          <a class="glass-btn glass-btn-primary" href="https://github.com/Whiteink666" target="_blank" rel="noopener noreferrer">前往 GitHub 仓库</a>
+        </div>
+      </article>
+
+      <!-- 如项目涉及刷机/底层操作，可保留此风险提示板块，否则删除 -->
+      <section class="glass-card risk-alert-card">
+        <div class="risk-header">
+          <div>
+            <h2 class="risk-title">可选：风险提示板块</h2>
+            <p class="risk-subtitle">按需填写注意事项与免责说明</p>
+          </div>
+        </div>
+        <ul class="risk-list">
+          <li class="glass-inset"><strong>提示项 1：</strong>在这里填写核心风险说明。</li>
+          <li class="glass-inset"><strong>提示项 2：</strong>在这里填写备份与兼容说明。</li>
+        </ul>
+      </section>
+
+      <section class="detail-sections-grid">
+        <div class="glass-card detail-block">
+          <h2 class="block-title">功能特性</h2>
+          <ul class="feature-list">
+            <li>特性描述 1</li>
+            <li>特性描述 2</li>
+          </ul>
+        </div>
+        <div class="glass-card detail-block">
+          <h2 class="block-title">使用说明</h2>
+          <ol class="step-list">
+            <li>步骤 1</li>
+            <li>步骤 2</li>
+          </ol>
+        </div>
+      </section>
+
+      <footer class="site-footer glass-card glass-compact">
+        <p class="footer-copy">© 2026 🐾白墨🐾Whiteink🐾丨白墨(Whiteink)工作室</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="../assets/js/common.js"></script>
+</body>
+</html>

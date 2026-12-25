@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>关于 - 🐾白墨🐾Whiteink🐾丨白墨(Whiteink)工作室</title>
+  <meta name="description" content="关于 🐾白墨🐾Whiteink🐾（一个玩机的Furry）与白墨(Whiteink)工作室，包含个人简介、技能兴趣与联系方式。">
+  <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('whiteink_theme') || '{}');
+        var root = document.documentElement;
+        if (typeof saved.h === 'number') root.style.setProperty('--accent-h', saved.h);
+        if (typeof saved.s === 'number') root.style.setProperty('--accent-s', saved.s + '%');
+        if (typeof saved.l === 'number') root.style.setProperty('--accent-l', saved.l + '%');
+        if (saved.mode === 'dark') root.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./assets/css/common.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <button class="mobile-dock-trigger glass-pill" type="button" id="sidebarToggle" aria-label="打开左侧导航菜单" aria-controls="leftSidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <line x1="4" y1="7" x2="20" y2="7"></line>
+      <line x1="4" y1="12" x2="16" y2="12"></line>
+      <line x1="4" y1="17" x2="20" y2="17"></line>
+    </svg>
+    <span>导航</span>
+  </button>
+  <div class="sidebar-scrim" id="sidebarScrim" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- 左侧液态玻璃导航栏 -->
+    <aside class="glass-sidebar glass-card" id="leftSidebar" aria-label="主导航">
+      <div class="sidebar-header">
+        <a class="brand-card" href="./index.html">
+          <div class="avatar-ring">
+            <img
+              class="brand-avatar"
+              src="https://q.qlogo.cn/headimg_dl?dst_uin=3298166501&spec=640&img_type=jpg"
+              alt="🐾白墨🐾Whiteink🐾 头像"
+              referrerpolicy="no-referrer"
+              onerror="this.src='./assets/img/favicon.svg'"
+            >
+            <span class="status-dot" title="在线玩机中"></span>
+          </div>
+          <div class="brand-meta">
+            <strong class="brand-name">🐾白墨🐾Whiteink🐾</strong>
+            <span class="brand-tagline">一个玩机的Furry</span>
+          </div>
+        </a>
+        <button class="sidebar-collapse-btn" type="button" id="tabletExpandBtn" aria-label="展开或收起侧边栏" title="展开/收起侧边栏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="side-nav" aria-label="页面菜单">
+        <a class="nav-item" href="./index.html">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5 12 3l9 7.5"></path>
+              <path d="M5.5 9.5V20a1 1 0 0 0 1 1h4v-5.5a1.5 1.5 0 0 1 3 0V21h4a1 1 0 0 0 1-1V9.5"></path>
+            </svg>
+          </span>
+          <span class="nav-label">首页</span>
+        </a>
+        <a class="nav-item" href="./projects/index.html">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="8" height="7" rx="2"></rect>
+              <rect x="13" y="4" width="8" height="7" rx="2"></rect>
+              <rect x="3" y="13" width="8" height="7" rx="2"></rect>
+              <rect x="13" y="13" width="8" height="7" rx="2"></rect>
+            </svg>
+          </span>
+          <span class="nav-label">项目</span>
+        </a>
+        <a class="nav-item" href="./notes/index.html">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 4h9l4 4v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"></path>
+              <path d="M14 4v4h4"></path>
+              <line x1="8.5" y1="12" x2="15.5" y2="12"></line>
+              <line x1="8.5" y1="16" x2="13.5" y2="16"></line>
+            </svg>
+          </span>
+          <span class="nav-label">笔记</span>
+        </a>
+        <a class="nav-item active" href="./about.html" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
+            </svg>
+          </span>
+          <span class="nav-label">关于</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-widget glass-inset" aria-label="主色调自由调节">
+          <div class="theme-widget-head">
+            <span class="theme-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <circle cx="9.5" cy="9.5" r="1.2" fill="currentColor"></circle>
+                <circle cx="14.5" cy="9.5" r="1.2" fill="currentColor"></circle>
+                <circle cx="12" cy="14.5" r="1.2" fill="currentColor"></circle>
+              </svg>
+              <span>液态配色</span>
+            </span>
+            <button class="mode-toggle-btn" type="button" id="themeModeToggle" aria-label="切换浅色或深色液态玻璃" title="切换浅色/深色玻璃">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="swatch-row" role="group" aria-label="预设配色">
+            <button class="swatch-btn" type="button" data-h="206" data-s="88" data-l="62" title="淡蓝（默认）" style="--sw: hsl(206 88% 62%);"></button>
+            <button class="swatch-btn" type="button" data-h="188" data-s="82" data-l="54" title="冰川青" style="--sw: hsl(188 82% 54%);"></button>
+            <button class="swatch-btn" type="button" data-h="248" data-s="80" data-l="68" title="晴空紫" style="--sw: hsl(248 80% 68%);"></button>
+            <button class="swatch-btn" type="button" data-h="338" data-s="82" data-l="68" title="樱花粉" style="--sw: hsl(338 82% 68%);"></button>
+            <button class="swatch-btn" type="button" data-h="156" data-s="70" data-l="52" title="薄荷绿" style="--sw: hsl(156 70% 52%);"></button>
+            <button class="swatch-btn" type="button" data-h="28" data-s="88" data-l="60" title="琥珀橙" style="--sw: hsl(28 88% 60%);"></button>
+          </div>
+          <label class="hue-slider-wrap">
+            <span class="sr-only">自定义色相</span>
+            <input class="hue-slider" id="accentHueSlider" type="range" min="0" max="360" value="206" aria-label="自由调节主色调色相">
+          </label>
+          <div class="theme-widget-foot">
+            <span class="hue-readout" id="hueReadout">淡蓝 · 206°</span>
+            <button class="reset-theme-btn" type="button" id="resetThemeBtn">恢复淡蓝</button>
+          </div>
+        </div>
+        <div class="sidebar-site-id">白墨(Whiteink)工作室</div>
+      </div>
+    </aside>
+
+    <!-- 关于页主内容 -->
+    <main class="main-content">
+      <header class="site-identity-bar glass-card glass-compact">
+        <div class="site-identity-title">
+          <span class="pulse-badge" aria-hidden="true"></span>
+          <span>关于 · 🐾白墨🐾Whiteink🐾丨白墨(Whiteink)工作室</span>
+        </div>
+        <div class="site-identity-chips">
+          <span class="glass-chip">About Me</span>
+        </div>
+      </header>
+
+      <!-- 个人名片液态玻璃主卡 -->
+      <section class="glass-card about-hero" aria-labelledby="aboutTitle">
+        <div class="about-profile-row">
+          <div class="hero-avatar-wrap">
+            <img
+              class="hero-avatar"
+              src="https://q.qlogo.cn/headimg_dl?dst_uin=3298166501&spec=640&img_type=jpg"
+              alt="🐾白墨🐾Whiteink🐾 实时头像"
+              referrerpolicy="no-referrer"
+              onerror="this.src='./assets/img/favicon.svg'"
+            >
+            <span class="hero-avatar-glow" aria-hidden="true"></span>
+          </div>
+          <div class="about-bio">
+            <span class="eyebrow-pill glass-chip">🐾白墨🐾Whiteink🐾丨白墨(Whiteink)工作室</span>
+            <h1 id="aboutTitle" class="hero-title">🐾白墨🐾Whiteink🐾</h1>
+            <p class="hero-subtitle">一个玩机的Furry</p>
+            <p class="hero-desc">
+              你好，我是白墨（Whiteink）！热爱 Android 系统生态、开源工具开发、第三方 Recovery 适配与各种有趣的系统特性实验。白墨(Whiteink)工作室是我用来沉淀个人开源项目、刷机方案与玩机笔记的小窝。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 兴趣方向与站点说明 -->
+      <section class="detail-sections-grid">
+        <div class="glass-card detail-block">
+          <h2 class="block-title">我在折腾什么</h2>
+          <ul class="feature-list">
+            <li><strong>第三方 Recovery 适配：</strong>维护真我 GT Neo5 的 OrangeFox Recovery，关注刷机体验与安全性。</li>
+            <li><strong>Android 新特性开发：</strong>探索 Android 16 标准 API，打造跨系统常驻的安卓实况窗（Android Live Window）工具。</li>
+            <li><strong>玩机经验整理：</strong>将日常踩坑记录、ADB/Fastboot 技巧和系统优化思路沉淀成清晰可复用的笔记。</li>
+          </ul>
+        </div>
+
+        <div class="glass-card detail-block">
+          <h2 class="block-title">关于本站设计</h2>
+          <p class="block-text">
+            本站采用苹果风格的 <strong>液态玻璃（Liquid Glass）</strong> 视觉语言，所有页面共用同一套玻璃卡片样式（<code>assets/css/common.css</code>），并针对手机、Pad、电脑三种设备进行了完整的左侧导航与响应式布局适配。
+          </p>
+          <p class="block-text">
+            站点默认采用清透的<strong>淡蓝色</strong>主色调，你可以在左侧栏的「液态配色」面板中自由拖动色相滑块、切换预设色或深浅玻璃模式，设置会自动同步到所有页面。
+          </p>
+        </div>
+      </section>
+
+      <!-- 全部联系方式 -->
+      <section class="content-section" aria-labelledby="aboutContactTitle">
+        <div class="section-header">
+          <div>
+            <h2 id="aboutContactTitle" class="section-title">联系方式与社区</h2>
+            <p class="section-desc">欢迎提交 Issue、分享玩机点子，或者进群一起聊天</p>
+          </div>
+        </div>
+
+        <div class="social-grid">
+          <a class="glass-card social-card" href="https://github.com/Whiteink666" target="_blank" rel="noopener noreferrer">
+            <span class="social-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.477 2 2 6.59 2 12.253c0 4.53 2.865 8.373 6.839 9.73.5.095.682-.222.682-.493 0-.243-.009-.887-.014-1.741-2.782.619-3.369-1.372-3.369-1.372-.455-1.183-1.11-1.498-1.11-1.498-.908-.636.069-.623.069-.623 1.003.072 1.531 1.055 1.531 1.055.892 1.566 2.341 1.114 2.91.852.092-.663.35-1.114.636-1.37-2.22-.259-4.555-1.137-4.555-5.063 0-1.118.389-2.033 1.029-2.749-.103-.26-.446-1.302.098-2.713 0 0 .84-.276 2.75 1.05a9.35 9.35 0 0 1 2.504-.345c.85.004 1.705.118 2.504.345 1.909-1.326 2.748-1.05 2.748-1.05.546 1.411.203 2.453.1 2.713.64.716 1.028 1.631 1.028 2.749 0 3.936-2.339 4.801-4.566 5.055.359.317.679.942.679 1.898 0 1.37-.012 2.475-.012 2.811 0 .274.18.593.688.492C19.138 20.622 22 16.78 22 12.253 22 6.59 17.523 2 12 2z"></path>
+              </svg>
+            </span>
+            <span class="social-info">
+              <strong>GitHub</strong>
+              <small>Whiteink666 (🐾白墨🐾Whiteink🐾)</small>
+            </span>
+            <span class="social-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="glass-card social-card" href="https://www.coolapk.com/u/30264531" target="_blank" rel="noopener noreferrer">
+            <span class="social-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M14.8 9.2a4 4 0 1 0 0 5.6"></path>
+              </svg>
+            </span>
+            <span class="social-info">
+              <strong>酷安</strong>
+              <small>coolapk.com/u/30264531</small>
+            </span>
+            <span class="social-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="glass-card social-card" href="https://qm.qq.com/q/H0mlijbxUk" target="_blank" rel="noopener noreferrer">
+            <span class="social-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"></path>
+              </svg>
+            </span>
+            <span class="social-info">
+              <strong>QQ群</strong>
+              <small>点击一键加入交流群</small>
+            </span>
+            <span class="social-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="glass-card social-card" href="https://v.douyin.com/0zmbcspGwNo/" target="_blank" rel="noopener noreferrer">
+            <span class="social-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 4v10.5a3.5 3.5 0 1 1-2.5-3.35"></path>
+                <path d="M14 4c.8 2.4 2.7 3.8 5 4"></path>
+              </svg>
+            </span>
+            <span class="social-info">
+              <strong>抖音</strong>
+              <small>观看日常玩机与项目展示</small>
+            </span>
+            <span class="social-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+
+      <footer class="site-footer glass-card glass-compact">
+        <p class="footer-copy">© 2026 🐾白墨🐾Whiteink🐾丨白墨(Whiteink)工作室</p>
+        <p class="footer-note">欢迎来找白墨一起玩机 🐾</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="./assets/js/common.js"></script>
+</body>
+</html>
