@@ -50,7 +50,6 @@
   var activeExitLayer = null;
   var cleanupTimer = null;
   var themeTransitionTimer = null;
-  var pillTrackRaf = null;
 
   function prefersReducedMotion() {
     return Boolean(
@@ -184,19 +183,8 @@
   }
 
   // ==========================================================================
-  // 左侧导航滑动胶囊指示器（展开态匹配整条胶囊，收起态 Rail 精准吸附 56×32 图标胶囊）
+  // 左侧导航滑动胶囊指示器（纯 CSS width: 100% 跟随侧栏无缝变形，JS 仅驱动 Y 位移）
   // ==========================================================================
-  function isRailMode() {
-    var w = window.innerWidth;
-    if (w >= 1080) {
-      return document.body.classList.contains('desktop-sidebar-collapsed');
-    }
-    if (w >= 768) {
-      return !document.body.classList.contains('tablet-sidebar-expanded');
-    }
-    return false;
-  }
-
   function syncSlidingNavPill(immediate) {
     var nav = document.querySelector('.side-nav');
     var pill = document.getElementById('navActivePill');
@@ -208,24 +196,11 @@
       return;
     }
 
-    var target = isRailMode()
-      ? (activeItem.querySelector('.nav-icon') || activeItem)
-      : activeItem;
-
-    var navRect = nav.getBoundingClientRect();
-    var targetRect = target.getBoundingClientRect();
-    if (navRect.width === 0 || targetRect.width === 0) return;
-
-    var x = targetRect.left - navRect.left + nav.scrollLeft;
-    var y = targetRect.top - navRect.top + nav.scrollTop;
-
     if (immediate) {
       pill.classList.add('is-instant');
     }
 
-    pill.style.width = targetRect.width.toFixed(1) + 'px';
-    pill.style.height = targetRect.height.toFixed(1) + 'px';
-    pill.style.transform = 'translate3d(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px, 0)';
+    pill.style.transform = 'translate3d(0, ' + activeItem.offsetTop + 'px, 0)';
     pill.style.opacity = '1';
     nav.classList.add('has-sliding-pill');
 
@@ -243,7 +218,6 @@
       scrim.classList.toggle('is-open', open);
     }
     if (tabletBtn) tabletBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    trackPillDuringTransition(340);
   }
 
   function initSidebar() {
@@ -271,7 +245,6 @@
         if (w >= 1080) {
           var collapsed = document.body.classList.toggle('desktop-sidebar-collapsed');
           tabletBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-          trackPillDuringTransition(340);
         } else if (w >= 768) {
           setTabletDrawerOpen(!document.body.classList.contains('tablet-sidebar-expanded'));
         } else {
@@ -288,12 +261,6 @@
             setTabletDrawerOpen(false);
           }
         });
-      });
-
-      sidebar.addEventListener('transitionend', function (e) {
-        if (e.target === sidebar && (e.propertyName === 'width' || e.propertyName === 'padding-left')) {
-          syncSlidingNavPill(false);
-        }
       });
     }
 
@@ -315,29 +282,6 @@
       }
       syncSlidingNavPill(true);
     });
-  }
-
-  // 在侧边栏宽度展开/收起期间逐帧同步滑动胶囊，彻底消除跳变
-  function trackPillDuringTransition(durationMs) {
-    if (pillTrackRaf) {
-      cancelAnimationFrame(pillTrackRaf);
-      pillTrackRaf = null;
-    }
-    if (prefersReducedMotion()) {
-      syncSlidingNavPill(true);
-      return;
-    }
-    var start = performance.now();
-    function step(now) {
-      syncSlidingNavPill(true);
-      if (now - start < durationMs) {
-        pillTrackRaf = requestAnimationFrame(step);
-      } else {
-        pillTrackRaf = null;
-        syncSlidingNavPill(false);
-      }
-    }
-    pillTrackRaf = requestAnimationFrame(step);
   }
 
   // Material 3 按压涟漪效果
@@ -608,6 +552,18 @@
         }
       };
     }, true);
+
+    // 悬停详情链接时预拉取，点击即可 0 延迟展开动画
+    document.addEventListener('pointerenter', function (e) {
+      var link = e.target && e.target.closest ? e.target.closest('a[href^="#/projects/"], a[href^="#/notes/"]') : null;
+      if (!link) return;
+      prefetchRoute(normalizeRoute(link.getAttribute('href') || ''));
+    }, true);
+  }
+
+  function prefetchRoute(route) {
+    if (!DETAIL_PATH_RE.test(route) || pageCache.has(route)) return;
+    loadRouteData(route);
   }
 
   function applyOriginVars(viewport, rect) {
@@ -731,6 +687,8 @@
       activeExitLayer.parentNode.removeChild(activeExitLayer);
     }
     activeExitLayer = null;
+    var viewport = document.getElementById('stageViewport');
+    if (viewport) viewport.classList.remove('is-animating');
     if (stageEl) {
       ANIM_CLASSES.forEach(function (cls) {
         stageEl.classList.remove(cls);
@@ -852,6 +810,7 @@
         }
 
         void viewport.offsetWidth;
+        viewport.classList.add('is-animating');
         if (exitClone) exitClone.classList.add('anim-' + transType + '-exit');
         stageEl.classList.add('anim-' + transType + '-enter');
 
@@ -876,6 +835,15 @@
       window.addEventListener('hashchange', function () {
         navigateTo(parseHash(), { animate: true, scrollTop: true });
       });
+      // 空闲时预热两个主项目详情页，确保点击展开 0 延迟
+      var idleWarm = function () {
+        PROJECTS_ORDER.forEach(prefetchRoute);
+      };
+      if (window.requestIdleCallback) {
+        window.requestIdleCallback(idleWarm, { timeout: 1500 });
+      } else {
+        setTimeout(idleWarm, 600);
+      }
     } else {
       initStageWidgets(document);
     }
