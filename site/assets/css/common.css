@@ -128,7 +128,9 @@ html[data-theme="dark"] {
 }
 
 html {
-  scroll-behavior: smooth;
+  overflow-x: clip;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -164,7 +166,7 @@ body {
   color: var(--md-on-surface);
   background: var(--md-bg);
   line-height: 1.65;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.25s var(--ease-m3), color 0.25s var(--ease-m3);
 }
@@ -960,6 +962,10 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
   flex-direction: column;
   gap: 20px;
   padding: 0;
+}
+
+.main-content > * {
+  flex-shrink: 0;
 }
 
 /* 中间内容卡片舒适居中，顶栏与页脚保持微悬浮全宽 */
@@ -2226,92 +2232,100 @@ html[data-theme="dark"] .glass-input {
   will-change: transform, opacity;
 }
 
-.stage-layer-exit {
+.stage-exit-frame {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
   width: 100%;
-  min-height: 100vh;
-  max-height: 100vh;
+  height: 100vh;
   overflow: hidden;
   pointer-events: none;
+  z-index: 1;
   will-change: transform, opacity;
 }
 
-/* 1. 主导航 Tab 切换（垂直 Shared-Axis：往下点就向上推入，往上点就原路向下退回） */
+.stage-layer-exit {
+  position: relative;
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* 1. 主导航 Tab 切换（垂直 Shared-Axis：纯 GPU translate3d + opacity，无 scale 偏移与叠层跳动） */
 .anim-tab-down-exit {
   z-index: 1;
-  animation: m3TabDownExit 260ms var(--ease-m3) both;
+  animation: m3TabDownExit 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
 }
 
 .anim-tab-down-enter {
   z-index: 2;
-  animation: m3TabDownEnter 360ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation: m3TabDownEnter 320ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
 }
 
 .anim-tab-up-exit {
   z-index: 1;
-  animation: m3TabUpExit 260ms var(--ease-m3) both;
+  animation: m3TabUpExit 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
 }
 
 .anim-tab-up-enter {
   z-index: 2;
-  animation: m3TabUpEnter 360ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation: m3TabUpEnter 320ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
 }
 
 @keyframes m3TabDownExit {
-  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  to   { opacity: 0; transform: translate3d(0, -28px, 0) scale(0.986); }
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 0; transform: translate3d(0, -20px, 0); }
 }
 
 @keyframes m3TabDownEnter {
-  from { opacity: 0; transform: translate3d(0, 32px, 0) scale(0.986); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, 20px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes m3TabUpExit {
-  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  to   { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.986); }
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 0; transform: translate3d(0, 20px, 0); }
 }
 
 @keyframes m3TabUpEnter {
-  from { opacity: 0; transform: translate3d(0, -32px, 0) scale(0.986); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, -20px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 /* 2. 卡片进入详情 / 返回列表（溯源展开 & 原路收回到对应卡片位置） */
 .anim-drill-in-exit {
   z-index: 1;
   transform-origin: center top;
-  animation: m3DrillBgOut 260ms var(--ease-m3) both;
+  animation: m3DrillBgOut 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
 }
 
 .anim-drill-in-enter {
   z-index: 3;
   transform-origin: var(--origin-x, 50%) var(--origin-y, 35%);
-  animation: m3DrillIn 380ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation: m3DrillIn 360ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
 }
 
 .anim-drill-out-exit {
   z-index: 3;
   transform-origin: var(--origin-x, 50%) var(--origin-y, 35%);
-  animation: m3DrillOut 320ms cubic-bezier(0.3, 0, 0.2, 1) both;
+  animation: m3DrillOut 280ms cubic-bezier(0.3, 0, 0.2, 1) both;
 }
 
 .anim-drill-out-enter {
   z-index: 1;
   transform-origin: center top;
-  animation: m3DrillBgIn 340ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation: m3DrillBgIn 320ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
 }
 
 @keyframes m3DrillBgOut {
   from { opacity: 1; transform: scale(1); }
-  to   { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 0; transform: scale(0.985); }
 }
 
 @keyframes m3DrillBgIn {
-  from { opacity: 0; transform: scale(0.97); }
+  from { opacity: 0; transform: scale(0.985); }
   to   { opacity: 1; transform: scale(1); }
 }
 
@@ -2340,98 +2354,41 @@ html[data-theme="dark"] .glass-input {
 /* 3. 同类详情页互切（水平 Shared-Axis：下一个从右进，上一个从左回） */
 .anim-slide-next-exit {
   z-index: 1;
-  animation: m3SlideNextExit 260ms var(--ease-m3) both;
+  animation: m3SlideNextExit 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
 }
 
 .anim-slide-next-enter {
   z-index: 2;
-  animation: m3SlideNextEnter 360ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation: m3SlideNextEnter 320ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
 }
 
 .anim-slide-prev-exit {
   z-index: 1;
-  animation: m3SlidePrevExit 260ms var(--ease-m3) both;
+  animation: m3SlidePrevExit 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
 }
 
 .anim-slide-prev-enter {
   z-index: 2;
-  animation: m3SlidePrevEnter 360ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation: m3SlidePrevEnter 320ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
 }
 
 @keyframes m3SlideNextExit {
-  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  to   { opacity: 0; transform: translate3d(-34px, 0, 0) scale(0.988); }
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 0; transform: translate3d(-28px, 0, 0); }
 }
 
 @keyframes m3SlideNextEnter {
-  from { opacity: 0; transform: translate3d(38px, 0, 0) scale(0.988); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from { opacity: 0; transform: translate3d(28px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes m3SlidePrevExit {
-  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  to   { opacity: 0; transform: translate3d(34px, 0, 0) scale(0.988); }
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 0; transform: translate3d(28px, 0, 0); }
 }
 
 @keyframes m3SlidePrevEnter {
-  from { opacity: 0; transform: translate3d(-38px, 0, 0) scale(0.988); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-/* 进场内容方向一致的阶梯跟随动效（与页面切换同向，避免上下反向打架） */
-.anim-tab-down-enter > * {
-  animation: m3ChildFromBottom 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
-}
-
-.anim-tab-up-enter > * {
-  animation: m3ChildFromTop 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
-}
-
-.anim-slide-next-enter > * {
-  animation: m3ChildFromRight 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
-}
-
-.anim-slide-prev-enter > * {
-  animation: m3ChildFromLeft 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
-}
-
-.anim-tab-down-enter > *:nth-child(2),
-.anim-tab-up-enter > *:nth-child(2),
-.anim-slide-next-enter > *:nth-child(2),
-.anim-slide-prev-enter > *:nth-child(2) { animation-delay: 25ms; }
-
-.anim-tab-down-enter > *:nth-child(3),
-.anim-tab-up-enter > *:nth-child(3),
-.anim-slide-next-enter > *:nth-child(3),
-.anim-slide-prev-enter > *:nth-child(3) { animation-delay: 50ms; }
-
-.anim-tab-down-enter > *:nth-child(4),
-.anim-tab-up-enter > *:nth-child(4),
-.anim-slide-next-enter > *:nth-child(4),
-.anim-slide-prev-enter > *:nth-child(4) { animation-delay: 75ms; }
-
-.anim-tab-down-enter > *:nth-child(n+5),
-.anim-tab-up-enter > *:nth-child(n+5),
-.anim-slide-next-enter > *:nth-child(n+5),
-.anim-slide-prev-enter > *:nth-child(n+5) { animation-delay: 95ms; }
-
-@keyframes m3ChildFromBottom {
-  from { opacity: 0.72; transform: translate3d(0, 12px, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes m3ChildFromTop {
-  from { opacity: 0.72; transform: translate3d(0, -12px, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes m3ChildFromRight {
-  from { opacity: 0.72; transform: translate3d(14px, 0, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes m3ChildFromLeft {
-  from { opacity: 0.72; transform: translate3d(-14px, 0, 0); }
+  from { opacity: 0; transform: translate3d(-28px, 0, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 

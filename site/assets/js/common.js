@@ -21,7 +21,7 @@
     'notes/fastboot-adb-cheatsheet.html'
   ];
   var DETAIL_PATH_RE = /^(projects|notes)\/[a-z0-9-]+\.html$/;
-  var ANIM_CLEANUP_MS = 460;
+  var ANIM_CLEANUP_MS = 520;
 
   var ANIM_CLASSES = [
     'anim-tab-down-enter', 'anim-tab-down-exit',
@@ -49,6 +49,8 @@
   var lastClickOrigin = null; // { route, rect }
   var activeExitLayer = null;
   var cleanupTimer = null;
+  var activeAnimEndHandler = null;
+  var activeAnimEndTarget = null;
   var themeTransitionTimer = null;
 
   function prefersReducedMotion() {
@@ -566,11 +568,19 @@
     loadRouteData(route);
   }
 
+  function scrollInstant(top) {
+    try {
+      window.scrollTo({ top: top, behavior: 'instant' });
+    } catch (e) {
+      window.scrollTo(0, top);
+    }
+  }
+
   function applyOriginVars(viewport, rect) {
     if (!viewport || !rect) {
       if (viewport) {
         viewport.style.setProperty('--origin-x', '50%');
-        viewport.style.setProperty('--origin-y', '32%');
+        viewport.style.setProperty('--origin-y', '240px');
         viewport.style.setProperty('--delta-x', '0px');
         viewport.style.setProperty('--delta-y', '20px');
       }
@@ -586,10 +596,10 @@
     var dx = clamp(cardCx - viewCx, -130, 130);
     var dy = clamp(cardCy - viewCy, -100, 100);
     var ox = clamp(((cardCx - vpRect.left) / Math.max(vpRect.width, 1)) * 100, 12, 88);
-    var oy = clamp(((cardCy - vpRect.top) / Math.max(window.innerHeight, 1)) * 100, 10, 75);
+    var oyPx = clamp(cardCy, 60, Math.max(window.innerHeight * 0.78, 120));
 
     viewport.style.setProperty('--origin-x', ox.toFixed(1) + '%');
-    viewport.style.setProperty('--origin-y', oy.toFixed(1) + '%');
+    viewport.style.setProperty('--origin-y', oyPx.toFixed(1) + 'px');
     viewport.style.setProperty('--delta-x', dx.toFixed(1) + 'px');
     viewport.style.setProperty('--delta-y', dy.toFixed(1) + 'px');
   }
@@ -683,6 +693,11 @@
       clearTimeout(cleanupTimer);
       cleanupTimer = null;
     }
+    if (activeAnimEndTarget && activeAnimEndHandler) {
+      activeAnimEndTarget.removeEventListener('animationend', activeAnimEndHandler);
+    }
+    activeAnimEndTarget = null;
+    activeAnimEndHandler = null;
     if (activeExitLayer && activeExitLayer.parentNode) {
       activeExitLayer.parentNode.removeChild(activeExitLayer);
     }
@@ -696,7 +711,12 @@
     }
   }
 
-  function createExitClone(stageEl, animExitClass, offsetTopPx) {
+  function createExitFrame(stageEl, oldScrollY, targetScrollY, oldStageHeight) {
+    var frame = document.createElement('div');
+    frame.className = 'stage-exit-frame';
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.top = targetScrollY.toFixed(1) + 'px';
+
     var clone = stageEl.cloneNode(true);
     clone.removeAttribute('id');
     clone.removeAttribute('aria-live');
@@ -709,9 +729,12 @@
       clone.classList.remove(cls);
     });
     clone.classList.add('stage-layer-exit');
-    if (animExitClass) clone.classList.add(animExitClass);
-    clone.style.top = offsetTopPx.toFixed(1) + 'px';
-    return clone;
+    clone.style.height = oldStageHeight.toFixed(1) + 'px';
+    clone.style.minHeight = oldStageHeight.toFixed(1) + 'px';
+    clone.style.transform = 'translate3d(0, ' + (-oldScrollY).toFixed(1) + 'px, 0)';
+
+    frame.appendChild(clone);
+    return frame;
   }
 
   function navigateTo(route, options) {
@@ -779,13 +802,13 @@
         detailSourceRoute = '';
       }
 
-      // 动画开启时，先挂载无动画类的退出层，等 origin 变量算完后与进场层同帧启动
-      var exitClone = null;
+      // 动画开启时，先锁定旧页面真实高度并挂载裁切退出帧，防止 flex 压缩与滚动裁剪
+      var oldStageHeight = stageEl.offsetHeight || window.innerHeight;
+      var exitFrame = null;
       if (animate) {
-        var offsetTopPx = targetScrollY - oldScrollY;
-        exitClone = createExitClone(stageEl, '', offsetTopPx);
-        viewport.insertBefore(exitClone, stageEl);
-        activeExitLayer = exitClone;
+        exitFrame = createExitFrame(stageEl, oldScrollY, targetScrollY, oldStageHeight);
+        viewport.insertBefore(exitFrame, stageEl);
+        activeExitLayer = exitFrame;
       }
 
       // 写入新内容并绑定交互
@@ -797,13 +820,13 @@
       initStageWidgets(stageEl);
 
       if (animate || (options && options.scrollTop !== false)) {
-        window.scrollTo({ top: targetScrollY, behavior: 'auto' });
+        scrollInstant(targetScrollY);
       }
 
       if (animate) {
         // 先更新溯源坐标变量，再同帧给退出层与进场层挂上动画类
         if (transType === 'drill-in') {
-          applyOriginVars(viewport, clickOrigin || findSourceCardRect(exitClone, route));
+          applyOriginVars(viewport, clickOrigin || findSourceCardRect(exitFrame, route));
         } else if (transType === 'drill-out') {
           var backRect = findSourceCardRect(stageEl, fromRoute) || clickOrigin;
           applyOriginVars(viewport, backRect);
@@ -811,8 +834,16 @@
 
         void viewport.offsetWidth;
         viewport.classList.add('is-animating');
-        if (exitClone) exitClone.classList.add('anim-' + transType + '-exit');
+        if (exitFrame) exitFrame.classList.add('anim-' + transType + '-exit');
         stageEl.classList.add('anim-' + transType + '-enter');
+
+        activeAnimEndTarget = stageEl;
+        activeAnimEndHandler = function (e) {
+          if (e.target === stageEl && token === navToken) {
+            clearExitLayer(stageEl);
+          }
+        };
+        stageEl.addEventListener('animationend', activeAnimEndHandler);
 
         cleanupTimer = setTimeout(function () {
           if (token === navToken) {
