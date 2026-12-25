@@ -21,7 +21,7 @@
     'notes/fastboot-adb-cheatsheet.html'
   ];
   var DETAIL_PATH_RE = /^(projects|notes)\/[a-z0-9-]+\.html$/;
-  var ANIM_CLEANUP_MS = 440;
+  var ANIM_CLEANUP_MS = 460;
 
   var ANIM_CLASSES = [
     'anim-tab-down-enter', 'anim-tab-down-exit',
@@ -45,9 +45,12 @@
   var scrollMemory = new Map();
   var navToken = 0;
   var currentRoute = '';
+  var detailSourceRoute = '';
   var lastClickOrigin = null; // { route, rect }
   var activeExitLayer = null;
   var cleanupTimer = null;
+  var themeTransitionTimer = null;
+  var pillTrackRaf = null;
 
   function prefersReducedMotion() {
     return Boolean(
@@ -109,12 +112,24 @@
     });
   }
 
+  function triggerThemeTransition() {
+    if (prefersReducedMotion()) return;
+    var root = document.documentElement;
+    if (themeTransitionTimer) clearTimeout(themeTransitionTimer);
+    root.classList.add('theme-transitioning');
+    themeTransitionTimer = setTimeout(function () {
+      root.classList.remove('theme-transitioning');
+      themeTransitionTimer = null;
+    }, 340);
+  }
+
   function initThemeControls() {
     var current = loadTheme();
     applyTheme(current);
 
     document.querySelectorAll('.swatch-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        triggerThemeTransition();
         current.h = Number(btn.getAttribute('data-h'));
         current.s = Number(btn.getAttribute('data-s'));
         current.l = Number(btn.getAttribute('data-l'));
@@ -137,6 +152,7 @@
     var modeBtn = document.getElementById('themeModeToggle');
     if (modeBtn) {
       modeBtn.addEventListener('click', function () {
+        triggerThemeTransition();
         current.mode = current.mode === 'dark' ? 'light' : 'dark';
         applyTheme(current);
         saveTheme(current);
@@ -146,6 +162,7 @@
     var resetBtn = document.getElementById('resetThemeBtn');
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
+        triggerThemeTransition();
         current = Object.assign({}, DEFAULT_THEME);
         applyTheme(current);
         saveTheme(current);
@@ -218,6 +235,17 @@
     }
   }
 
+  function setTabletDrawerOpen(open) {
+    var scrim = document.getElementById('sidebarScrim');
+    var tabletBtn = document.getElementById('tabletExpandBtn');
+    document.body.classList.toggle('tablet-sidebar-expanded', open);
+    if (scrim && !document.body.classList.contains('mobile-sidebar-open')) {
+      scrim.classList.toggle('is-open', open);
+    }
+    if (tabletBtn) tabletBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    trackPillDuringTransition(340);
+  }
+
   function initSidebar() {
     var toggleBtn = document.getElementById('sidebarToggle');
     var scrim = document.getElementById('sidebarScrim');
@@ -233,8 +261,7 @@
     if (scrim) {
       scrim.addEventListener('click', function () {
         setMobileDrawerOpen(false);
-        document.body.classList.remove('tablet-sidebar-expanded');
-        schedulePillResync();
+        setTabletDrawerOpen(false);
       });
     }
 
@@ -244,11 +271,9 @@
         if (w >= 1080) {
           var collapsed = document.body.classList.toggle('desktop-sidebar-collapsed');
           tabletBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-          schedulePillResync();
+          trackPillDuringTransition(340);
         } else if (w >= 768) {
-          var expanded = document.body.classList.toggle('tablet-sidebar-expanded');
-          tabletBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-          schedulePillResync();
+          setTabletDrawerOpen(!document.body.classList.contains('tablet-sidebar-expanded'));
         } else {
           setMobileDrawerOpen(false);
         }
@@ -259,6 +284,9 @@
       sidebar.querySelectorAll('.nav-item').forEach(function (link) {
         link.addEventListener('click', function () {
           setMobileDrawerOpen(false);
+          if (window.innerWidth >= 768 && window.innerWidth <= 1079) {
+            setTabletDrawerOpen(false);
+          }
         });
       });
 
@@ -272,8 +300,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         setMobileDrawerOpen(false);
-        document.body.classList.remove('tablet-sidebar-expanded');
-        schedulePillResync();
+        setTabletDrawerOpen(false);
       }
     });
 
@@ -281,16 +308,36 @@
       if (window.innerWidth >= 768) {
         setMobileDrawerOpen(false);
       }
+      if (window.innerWidth >= 1080 || window.innerWidth < 768) {
+        if (document.body.classList.contains('tablet-sidebar-expanded')) {
+          setTabletDrawerOpen(false);
+        }
+      }
       syncSlidingNavPill(true);
     });
   }
 
-  function schedulePillResync() {
-    requestAnimationFrame(function () {
-      syncSlidingNavPill(false);
-    });
-    setTimeout(function () { syncSlidingNavPill(false); }, 180);
-    setTimeout(function () { syncSlidingNavPill(false); }, 310);
+  // 在侧边栏宽度展开/收起期间逐帧同步滑动胶囊，彻底消除跳变
+  function trackPillDuringTransition(durationMs) {
+    if (pillTrackRaf) {
+      cancelAnimationFrame(pillTrackRaf);
+      pillTrackRaf = null;
+    }
+    if (prefersReducedMotion()) {
+      syncSlidingNavPill(true);
+      return;
+    }
+    var start = performance.now();
+    function step(now) {
+      syncSlidingNavPill(true);
+      if (now - start < durationMs) {
+        pillTrackRaf = requestAnimationFrame(step);
+      } else {
+        pillTrackRaf = null;
+        syncSlidingNavPill(false);
+      }
+    }
+    pillTrackRaf = requestAnimationFrame(step);
   }
 
   // Material 3 按压涟漪效果
@@ -317,11 +364,11 @@
     });
   }
 
-  // 笔记页分类筛选（带平滑缩放淡出/回弹）
+  // 笔记页分类筛选（无竞态 FLIP 平滑重排 + 进场动画）
   function initNoteFilters(scope) {
     var root = scope || document;
     var filterButtons = root.querySelectorAll('[data-note-filter]');
-    var noteCards = root.querySelectorAll('[data-note-category]');
+    var noteCards = Array.prototype.slice.call(root.querySelectorAll('[data-note-category]'));
     if (!filterButtons.length || !noteCards.length) return;
 
     filterButtons.forEach(function (btn) {
@@ -330,21 +377,64 @@
         filterButtons.forEach(function (item) {
           item.classList.toggle('is-active', item === btn);
         });
+
+        var reduced = prefersReducedMotion();
+        var firstRects = new Map();
+        noteCards.forEach(function (card) {
+          if (card.style.display !== 'none') {
+            firstRects.set(card, card.getBoundingClientRect());
+          }
+          card.style.transition = '';
+          card.style.transform = '';
+          card.classList.remove('is-flip-entering');
+        });
+
+        var newlyShown = [];
         noteCards.forEach(function (card) {
           var cat = card.getAttribute('data-note-category');
           var show = target === 'all' || cat === target;
-          if (show) {
-            card.style.display = '';
-            void card.offsetWidth;
-            card.classList.remove('is-filtered-out');
-          } else {
-            card.classList.add('is-filtered-out');
-            setTimeout(function () {
-              if (card.classList.contains('is-filtered-out')) {
-                card.style.display = 'none';
-              }
-            }, prefersReducedMotion() ? 0 : 190);
+          var wasVisible = firstRects.has(card);
+          card.style.display = show ? '' : 'none';
+          if (show && !wasVisible) {
+            newlyShown.push(card);
           }
+        });
+
+        if (reduced) return;
+
+        // FLIP: 测量新位置并平滑滑过去
+        var moving = [];
+        noteCards.forEach(function (card) {
+          if (!firstRects.has(card) || card.style.display === 'none') return;
+          var first = firstRects.get(card);
+          var last = card.getBoundingClientRect();
+          var dx = first.left - last.left;
+          var dy = first.top - last.top;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            card.style.transition = 'none';
+            card.style.transform = 'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0)';
+            moving.push(card);
+          }
+        });
+
+        if (moving.length) {
+          void root.offsetWidth;
+          moving.forEach(function (card) {
+            card.style.transition = 'transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1)';
+            card.style.transform = 'translate3d(0, 0, 0)';
+            setTimeout(function () {
+              card.style.transition = '';
+              card.style.transform = '';
+            }, 340);
+          });
+        }
+
+        newlyShown.forEach(function (card) {
+          void card.offsetWidth;
+          card.classList.add('is-flip-entering');
+          setTimeout(function () {
+            card.classList.remove('is-flip-entering');
+          }, 320);
         });
       });
     });
@@ -466,7 +556,19 @@
     }
 
     if (!fromIsBuiltin && toIsBuiltin) {
-      return 'drill-out';
+      var ownSection = fromRoute.indexOf('projects/') === 0
+        ? 'projects'
+        : fromRoute.indexOf('notes/') === 0
+          ? 'notes'
+          : '';
+      // 返回自身所属列表或原来源页面（如从首页点进详情再回首页）时执行溯源收回
+      if (toRoute === ownSection || (detailSourceRoute && toRoute === detailSourceRoute)) {
+        return 'drill-out';
+      }
+      // 从详情页直接切到左侧栏其他主栏目时，与左侧滑动胶囊同向垂直切换
+      return BUILTIN_VIEWS[toRoute] >= getRouteSectionIndex(fromRoute)
+        ? 'tab-down'
+        : 'tab-up';
     }
 
     // 两个详情页之间切换
@@ -648,7 +750,8 @@
     ANIM_CLASSES.forEach(function (cls) {
       clone.classList.remove(cls);
     });
-    clone.classList.add('stage-layer-exit', animExitClass);
+    clone.classList.add('stage-layer-exit');
+    if (animExitClass) clone.classList.add(animExitClass);
     clone.style.top = offsetTopPx.toFixed(1) + 'px';
     return clone;
   }
@@ -711,11 +814,18 @@
       // 返回列表时恢复原滚动位置，确保源卡片回到视野
       var targetScrollY = (transType === 'drill-out') ? (scrollMemory.get(route) || 0) : 0;
 
-      // 动画开启时，将旧视图克隆为绝对定位退出层，新视图同步进入
+      // 记忆进入详情页前的来源主页面，便于精准判断「原路收回」还是「同轨切栏」
+      if (transType === 'drill-in' && fromRoute) {
+        detailSourceRoute = fromRoute;
+      } else if (BUILTIN_VIEWS[route] !== undefined) {
+        detailSourceRoute = '';
+      }
+
+      // 动画开启时，先挂载无动画类的退出层，等 origin 变量算完后与进场层同帧启动
       var exitClone = null;
       if (animate) {
         var offsetTopPx = targetScrollY - oldScrollY;
-        exitClone = createExitClone(stageEl, 'anim-' + transType + '-exit', offsetTopPx);
+        exitClone = createExitClone(stageEl, '', offsetTopPx);
         viewport.insertBefore(exitClone, stageEl);
         activeExitLayer = exitClone;
       }
@@ -733,7 +843,7 @@
       }
 
       if (animate) {
-        // 溯源计算：进入详情从点击卡片长出，返回列表精准缩回该卡片位置
+        // 先更新溯源坐标变量，再同帧给退出层与进场层挂上动画类
         if (transType === 'drill-in') {
           applyOriginVars(viewport, clickOrigin || findSourceCardRect(exitClone, route));
         } else if (transType === 'drill-out') {
@@ -741,7 +851,8 @@
           applyOriginVars(viewport, backRect);
         }
 
-        void stageEl.offsetWidth;
+        void viewport.offsetWidth;
+        if (exitClone) exitClone.classList.add('anim-' + transType + '-exit');
         stageEl.classList.add('anim-' + transType + '-enter');
 
         cleanupTimer = setTimeout(function () {

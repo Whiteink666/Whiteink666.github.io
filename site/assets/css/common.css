@@ -462,6 +462,14 @@ html[data-theme="dark"] .glass-btn:hover {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  max-width: 180px;
+  opacity: 1;
+  overflow: hidden;
+  transform: translate3d(0, 0, 0);
+  transition:
+    max-width 240ms var(--ease-m3),
+    opacity 200ms var(--ease-m3),
+    transform 240ms var(--ease-m3);
 }
 
 .brand-name {
@@ -592,19 +600,27 @@ html[data-theme="dark"] .glass-btn:hover {
 
 /* 左侧底部 Material You 动态取色调色盘 */
 .sidebar-footer {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .theme-widget {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   padding: 14px;
   background: var(--md-surface-container-lowest);
   border: 1px solid var(--md-outline-variant);
   border-radius: 22px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 0;
+  transition: padding 260ms var(--ease-m3), border-radius 260ms var(--ease-m3);
 }
 
 html[data-theme="dark"] .theme-widget {
@@ -615,6 +631,7 @@ html[data-theme="dark"] .theme-widget {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .theme-title {
@@ -624,6 +641,45 @@ html[data-theme="dark"] .theme-widget {
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--md-on-surface);
+  min-width: 0;
+}
+
+.theme-title span {
+  display: inline-block;
+  max-width: 80px;
+  opacity: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  transform: translate3d(0, 0, 0);
+  transition:
+    max-width 220ms var(--ease-m3),
+    opacity 180ms var(--ease-m3),
+    transform 220ms var(--ease-m3);
+}
+
+.theme-body-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.2, 0.9, 0.2, 1),
+    opacity 200ms var(--ease-m3),
+    transform 260ms var(--ease-m3);
+}
+
+.theme-body-inner {
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-top: 11px;
+  transition: padding-top 260ms var(--ease-m3);
 }
 
 .theme-title svg {
@@ -795,6 +851,11 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--md-on-surface-variant);
+  max-height: 24px;
+  opacity: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-height 240ms var(--ease-m3), opacity 200ms var(--ease-m3);
 }
 
 /* 移动端左侧悬浮 M3 Extended FAB 呼出按钮（绝不在顶部横铺导航栏） */
@@ -815,8 +876,8 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
   font-weight: 700;
   transform-origin: left center;
   transition:
-    transform 280ms cubic-bezier(0.2, 0.9, 0.2, 1),
-    opacity 220ms var(--ease-m3),
+    transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1),
+    opacity 240ms var(--ease-m3),
     box-shadow 220ms var(--ease-m3);
 }
 
@@ -833,7 +894,7 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
   z-index: 38;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 280ms var(--ease-m3);
+  transition: opacity 320ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
 .sidebar-scrim.is-open {
@@ -1922,17 +1983,42 @@ html[data-theme="dark"] .glass-input {
     padding: 0;
   }
 
-  body.desktop-sidebar-collapsed .brand-card {
-    justify-content: center;
+  body.desktop-sidebar-collapsed .brand-meta {
+    max-width: 0;
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0);
+    pointer-events: none;
   }
 
-  body.desktop-sidebar-collapsed .brand-meta,
-  body.desktop-sidebar-collapsed .theme-widget-head .theme-title span,
-  body.desktop-sidebar-collapsed .swatch-row,
-  body.desktop-sidebar-collapsed .hue-slider-wrap,
-  body.desktop-sidebar-collapsed .theme-widget-foot,
+  body.desktop-sidebar-collapsed .brand-card {
+    justify-content: center;
+    gap: 0;
+  }
+
+  body.desktop-sidebar-collapsed .theme-title {
+    gap: 0;
+  }
+
+  body.desktop-sidebar-collapsed .theme-title span {
+    max-width: 0;
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0);
+  }
+
+  body.desktop-sidebar-collapsed .theme-body-shell {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+    pointer-events: none;
+  }
+
+  body.desktop-sidebar-collapsed .theme-body-inner {
+    padding-top: 0;
+  }
+
   body.desktop-sidebar-collapsed .sidebar-site-id {
-    display: none;
+    max-height: 0;
+    opacity: 0;
   }
 
   body.desktop-sidebar-collapsed .sidebar-collapse-btn svg {
@@ -2013,15 +2099,40 @@ html[data-theme="dark"] .glass-input {
 
   .brand-card {
     justify-content: center;
+    gap: 0;
   }
 
-  .brand-meta,
-  .theme-widget-head .theme-title span,
-  .swatch-row,
-  .hue-slider-wrap,
-  .theme-widget-foot,
+  .brand-meta {
+    max-width: 0;
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0);
+    pointer-events: none;
+  }
+
+  .theme-title {
+    gap: 0;
+  }
+
+  .theme-title span {
+    max-width: 0;
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0);
+  }
+
+  .theme-body-shell {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+    pointer-events: none;
+  }
+
+  .theme-body-inner {
+    padding-top: 0;
+  }
+
   .sidebar-site-id {
-    display: none;
+    max-height: 0;
+    opacity: 0;
   }
 
   .sidebar-collapse-btn {
@@ -2105,29 +2216,42 @@ html[data-theme="dark"] .glass-input {
 
   body.tablet-sidebar-expanded .brand-card {
     justify-content: flex-start;
+    gap: 12px;
     overflow: hidden;
     min-width: 0;
   }
 
   body.tablet-sidebar-expanded .brand-meta {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow: hidden;
+    max-width: 180px;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
   }
 
-  body.tablet-sidebar-expanded .theme-widget-head .theme-title span,
-  body.tablet-sidebar-expanded .hue-slider-wrap,
+  body.tablet-sidebar-expanded .theme-title {
+    gap: 7px;
+  }
+
+  body.tablet-sidebar-expanded .theme-title span {
+    max-width: 80px;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  body.tablet-sidebar-expanded .theme-body-shell {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+  }
+
+  body.tablet-sidebar-expanded .theme-body-inner {
+    padding-top: 11px;
+  }
+
   body.tablet-sidebar-expanded .sidebar-site-id {
-    display: block;
-  }
-
-  body.tablet-sidebar-expanded .swatch-row {
-    display: flex;
-  }
-
-  body.tablet-sidebar-expanded .theme-widget-foot {
-    display: flex;
+    max-height: 24px;
+    opacity: 1;
   }
 
   body.tablet-sidebar-expanded .side-nav {
@@ -2199,7 +2323,7 @@ html[data-theme="dark"] .glass-input {
     border-radius: 24px;
     border: 1px solid var(--md-outline-variant);
     transform: translateX(calc(-100% - 24px));
-    transition: transform 0.3s var(--ease-m3);
+    transition: transform 280ms cubic-bezier(0.2, 0.9, 0.2, 1);
     box-shadow: var(--md-shadow-fab);
   }
 
@@ -2438,12 +2562,21 @@ html[data-theme="dark"] .glass-input {
   to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
-/* 进场内容轻微阶梯层次（drill-out 返回列表时不播放，让底板稳稳接住收回的卡片） */
-.anim-tab-down-enter > *,
-.anim-tab-up-enter > *,
-.anim-slide-next-enter > *,
+/* 进场内容方向一致的阶梯跟随动效（与页面切换同向，避免上下反向打架） */
+.anim-tab-down-enter > * {
+  animation: m3ChildFromBottom 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+.anim-tab-up-enter > * {
+  animation: m3ChildFromTop 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+.anim-slide-next-enter > * {
+  animation: m3ChildFromRight 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
 .anim-slide-prev-enter > * {
-  animation: m3ChildRise 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation: m3ChildFromLeft 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
 }
 
 .anim-tab-down-enter > *:nth-child(2),
@@ -2466,17 +2599,61 @@ html[data-theme="dark"] .glass-input {
 .anim-slide-next-enter > *:nth-child(n+5),
 .anim-slide-prev-enter > *:nth-child(n+5) { animation-delay: 95ms; }
 
-@keyframes m3ChildRise {
-  from { opacity: 0.72; transform: translate3d(0, 10px, 0); }
+@keyframes m3ChildFromBottom {
+  from { opacity: 0.72; transform: translate3d(0, 12px, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-/* 笔记筛选平滑收放过渡 */
-.note-card.is-filtered-out {
-  opacity: 0;
-  transform: scale(0.95);
-  pointer-events: none;
-  transition: opacity 180ms var(--ease-m3), transform 220ms var(--ease-m3);
+@keyframes m3ChildFromTop {
+  from { opacity: 0.72; transform: translate3d(0, -12px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes m3ChildFromRight {
+  from { opacity: 0.72; transform: translate3d(14px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes m3ChildFromLeft {
+  from { opacity: 0.72; transform: translate3d(-14px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* 全站主题配色/深浅模式平滑过渡（仅在点击预设/切换模式/重置时触发） */
+html.theme-transitioning body,
+html.theme-transitioning .glass-card,
+html.theme-transitioning .glass-sidebar,
+html.theme-transitioning .glass-inset,
+html.theme-transitioning .glass-chip,
+html.theme-transitioning .glass-pill,
+html.theme-transitioning .glass-btn,
+html.theme-transitioning .site-identity-bar,
+html.theme-transitioning .breadcrumb-bar,
+html.theme-transitioning .site-footer,
+html.theme-transitioning .theme-widget,
+html.theme-transitioning .nav-active-pill,
+html.theme-transitioning .stat-tile,
+html.theme-transitioning .project-icon-badge,
+html.theme-transitioning .social-icon,
+html.theme-transitioning .social-arrow,
+html.theme-transitioning .risk-alert-card,
+html.theme-transitioning .risk-list li,
+html.theme-transitioning .code-glass {
+  transition:
+    background-color 300ms var(--ease-m3),
+    color 260ms var(--ease-m3),
+    border-color 280ms var(--ease-m3),
+    box-shadow 280ms var(--ease-m3) !important;
+}
+
+/* 笔记筛选 FLIP 平滑进出 */
+.note-card.is-flip-entering {
+  animation: m3NoteEnter 280ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes m3NoteEnter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.94); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .stage-loading-card {

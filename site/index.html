@@ -18,7 +18,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./assets/css/common.css?v=20261226-5">
+  <link rel="stylesheet" href="./assets/css/common.css?v=20261226-7">
 </head>
 <body>
   <!-- Material You 色调环境装饰层 -->
@@ -134,21 +134,25 @@
               </svg>
             </button>
           </div>
-          <div class="swatch-row" role="group" aria-label="预设配色">
-            <button class="swatch-btn" type="button" data-h="206" data-s="88" data-l="52" title="淡蓝（默认）" style="--sw: hsl(206 88% 58%);"></button>
-            <button class="swatch-btn" type="button" data-h="188" data-s="82" data-l="50" title="冰川青" style="--sw: hsl(188 82% 52%);"></button>
-            <button class="swatch-btn" type="button" data-h="248" data-s="80" data-l="60" title="晴空紫" style="--sw: hsl(248 80% 62%);"></button>
-            <button class="swatch-btn" type="button" data-h="338" data-s="82" data-l="60" title="樱花粉" style="--sw: hsl(338 82% 62%);"></button>
-            <button class="swatch-btn" type="button" data-h="156" data-s="70" data-l="48" title="薄荷绿" style="--sw: hsl(156 70% 50%);"></button>
-            <button class="swatch-btn" type="button" data-h="28" data-s="88" data-l="54" title="琥珀橙" style="--sw: hsl(28 88% 56%);"></button>
-          </div>
-          <label class="hue-slider-wrap">
-            <span class="sr-only">自定义色相</span>
-            <input class="hue-slider" id="accentHueSlider" type="range" min="0" max="360" value="206" aria-label="自由调节主色调色相">
-          </label>
-          <div class="theme-widget-foot">
-            <span class="hue-readout" id="hueReadout">淡蓝 · 206°</span>
-            <button class="reset-theme-btn" type="button" id="resetThemeBtn">恢复淡蓝</button>
+          <div class="theme-body-shell">
+            <div class="theme-body-inner">
+              <div class="swatch-row" role="group" aria-label="预设配色">
+                <button class="swatch-btn" type="button" data-h="206" data-s="88" data-l="52" title="淡蓝（默认）" style="--sw: hsl(206 88% 58%);"></button>
+                <button class="swatch-btn" type="button" data-h="188" data-s="82" data-l="50" title="冰川青" style="--sw: hsl(188 82% 52%);"></button>
+                <button class="swatch-btn" type="button" data-h="248" data-s="80" data-l="60" title="晴空紫" style="--sw: hsl(248 80% 62%);"></button>
+                <button class="swatch-btn" type="button" data-h="338" data-s="82" data-l="60" title="樱花粉" style="--sw: hsl(338 82% 62%);"></button>
+                <button class="swatch-btn" type="button" data-h="156" data-s="70" data-l="48" title="薄荷绿" style="--sw: hsl(156 70% 50%);"></button>
+                <button class="swatch-btn" type="button" data-h="28" data-s="88" data-l="54" title="琥珀橙" style="--sw: hsl(28 88% 56%);"></button>
+              </div>
+              <label class="hue-slider-wrap">
+                <span class="sr-only">自定义色相</span>
+                <input class="hue-slider" id="accentHueSlider" type="range" min="0" max="360" value="206" aria-label="自由调节主色调色相">
+              </label>
+              <div class="theme-widget-foot">
+                <span class="hue-readout" id="hueReadout">淡蓝 · 206°</span>
+                <button class="reset-theme-btn" type="button" id="resetThemeBtn">恢复淡蓝</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -759,6 +763,6 @@
     </footer>
   </template>
 
-  <script src="./assets/js/common.js?v=20261226-5"></script>
+  <script src="./assets/js/common.js?v=20261226-7"></script>
 </body>
 </html>
