@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>404 未找到页面 - 🐾白墨🐾Whiteink🐾丨白墨(Whiteink)工作室</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
   <script>
     (function () {
       try {
@@ -17,7 +17,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/common.css">
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -26,54 +26,15 @@
     <div class="ambient-orb orb-3"></div>
   </div>
 
-  <button class="mobile-dock-trigger glass-pill" type="button" id="sidebarToggle" aria-label="打开左侧导航菜单" aria-controls="leftSidebar" aria-expanded="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-      <line x1="4" y1="7" x2="20" y2="7"></line>
-      <line x1="4" y1="12" x2="16" y2="12"></line>
-      <line x1="4" y1="17" x2="20" y2="17"></line>
-    </svg>
-    <span>导航</span>
-  </button>
-  <div class="sidebar-scrim" id="sidebarScrim" aria-hidden="true"></div>
-
   <div class="app-shell">
-    <aside class="glass-sidebar glass-card" id="leftSidebar" aria-label="主导航">
-      <div class="sidebar-header">
-        <a class="brand-card" href="./index.html">
-          <div class="avatar-ring">
-            <img class="brand-avatar" src="https://q.qlogo.cn/headimg_dl?dst_uin=3298166501&spec=640&img_type=jpg" alt="🐾白墨🐾Whiteink🐾 头像" referrerpolicy="no-referrer" onerror="this.src='./assets/img/favicon.svg'">
-            <span class="status-dot"></span>
-          </div>
-          <div class="brand-meta">
-            <strong class="brand-name">🐾白墨🐾Whiteink🐾</strong>
-            <span class="brand-tagline">一个玩机的Furry</span>
-          </div>
-        </a>
-        <button class="sidebar-collapse-btn" type="button" id="tabletExpandBtn" aria-label="展开或收起侧边栏">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        </button>
-      </div>
-
-      <nav class="side-nav" aria-label="页面菜单">
-        <a class="nav-item" href="./index.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20a1 1 0 0 0 1 1h4v-5.5a1.5 1.5 0 0 1 3 0V21h4a1 1 0 0 0 1-1V9.5"></path></svg></span><span class="nav-label">首页</span></a>
-        <a class="nav-item" href="./projects/index.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="7" rx="2"></rect><rect x="13" y="4" width="8" height="7" rx="2"></rect><rect x="3" y="13" width="8" height="7" rx="2"></rect><rect x="13" y="13" width="8" height="7" rx="2"></rect></svg></span><span class="nav-label">项目</span></a>
-        <a class="nav-item" href="./notes/index.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l4 4v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"></path><path d="M14 4v4h4"></path><line x1="8.5" y1="12" x2="15.5" y2="12"></line><line x1="8.5" y1="16" x2="13.5" y2="16"></line></svg></span><span class="nav-label">笔记</span></a>
-        <a class="nav-item" href="./about.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg></span><span class="nav-label">关于</span></a>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="sidebar-site-id">白墨(Whiteink)工作室</div>
-      </div>
-    </aside>
-
-    <main class="main-content">
+    <main class="main-content" style="margin-left: 0;">
       <section class="glass-card error-card">
         <div class="error-code">404</div>
         <h1 class="section-title">这里暂时没有找到页面</h1>
         <p class="hero-desc">你访问的链接可能已经移动或尚未创建，可以返回首页或去看看白墨的开源项目与笔记。</p>
         <div class="hero-actions">
-          <a class="glass-btn glass-btn-primary" href="./index.html">返回首页</a>
-          <a class="glass-btn" href="./projects/index.html">查看项目</a>
+          <a class="glass-btn glass-btn-primary" href="/index.html#/home">返回首页</a>
+          <a class="glass-btn" href="/index.html#/projects">查看项目</a>
         </div>
       </section>
 
@@ -83,6 +44,6 @@
     </main>
   </div>
 
-  <script src="./assets/js/common.js"></script>
+  <script src="/assets/js/common.js"></script>
 </body>
 </html>

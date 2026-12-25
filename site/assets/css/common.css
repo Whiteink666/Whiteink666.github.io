@@ -2008,6 +2008,63 @@ html[data-theme="dark"] .glass-input {
   }
 }
 
+/* ==========================================================================
+   页面切换动画区（后续自定义右边内容切换动画只需改这里）
+   ========================================================================== */
+.page-stage {
+  will-change: transform, opacity;
+  transform-origin: top center;
+}
+
+.page-stage.is-leaving {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.992);
+  transition: opacity 140ms ease, transform 140ms var(--ease-m3);
+  pointer-events: none;
+}
+
+.page-stage.is-entering {
+  animation: m3PageEnter 300ms var(--ease-m3-decel) both;
+}
+
+@keyframes m3PageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.stage-loading-card {
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--md-on-surface-variant);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.stage-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--md-primary-container);
+  border-top-color: var(--md-primary);
+  animation: m3Spin 0.75s linear infinite;
+}
+
+@keyframes m3Spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
