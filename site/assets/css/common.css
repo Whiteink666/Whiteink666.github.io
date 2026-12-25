@@ -476,8 +476,9 @@ html[data-theme="dark"] .glass-btn:hover {
   height: 20px;
 }
 
-/* M3 左侧导航菜单项（标准 52px 胶囊高亮指示器） */
+/* M3 左侧导航菜单项（带真实可滑动胶囊指示器 .nav-active-pill） */
 .side-nav {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -486,8 +487,34 @@ html[data-theme="dark"] .glass-btn:hover {
   overflow-x: hidden;
 }
 
+.nav-active-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: var(--radius-pill);
+  background: var(--md-secondary-container);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, width, height;
+  transition:
+    transform 360ms cubic-bezier(0.2, 0.9, 0.2, 1),
+    width 320ms var(--ease-m3),
+    height 320ms var(--ease-m3),
+    opacity 200ms ease;
+}
+
+.nav-active-pill.is-instant {
+  transition: none !important;
+}
+
+.side-nav.has-sliding-pill .nav-active-pill {
+  opacity: 1;
+}
+
 .nav-item {
   position: relative;
+  z-index: 1;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -498,7 +525,7 @@ html[data-theme="dark"] .glass-btn:hover {
   font-size: 0.94rem;
   font-weight: 600;
   color: var(--md-on-surface-variant);
-  transition: background-color 0.2s var(--ease-m3), color 0.2s var(--ease-m3);
+  transition: background-color 0.2s var(--ease-m3), color 0.22s var(--ease-m3);
 }
 
 .nav-icon {
@@ -524,6 +551,11 @@ html[data-theme="dark"] .glass-btn:hover {
   color: var(--md-on-secondary-container);
   background: var(--md-secondary-container);
   font-weight: 700;
+}
+
+.side-nav.has-sliding-pill .nav-item.active,
+.side-nav.has-sliding-pill .nav-item.active:hover {
+  background: transparent;
 }
 
 /* 左侧底部 Material You 动态取色调色盘 */
@@ -569,6 +601,7 @@ html[data-theme="dark"] .theme-widget {
 }
 
 .mode-toggle-btn {
+  position: relative;
   width: 34px;
   height: 34px;
   border-radius: var(--radius-pill);
@@ -579,7 +612,8 @@ html[data-theme="dark"] .theme-widget {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.2s var(--ease-m3), transform 0.2s var(--ease-m3);
+  overflow: hidden;
+  transition: background-color 0.22s var(--ease-m3), transform 0.22s var(--ease-m3);
 }
 
 .mode-toggle-btn:hover {
@@ -587,21 +621,37 @@ html[data-theme="dark"] .theme-widget {
   color: var(--md-on-primary-container);
 }
 
+.mode-toggle-btn:active {
+  transform: scale(0.92);
+}
+
 .mode-toggle-btn svg {
+  position: absolute;
   width: 17px;
   height: 17px;
+  transition:
+    transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1),
+    opacity 220ms var(--ease-m3);
 }
 
 .mode-toggle-btn .icon-sun {
-  display: none;
+  opacity: 0;
+  transform: rotate(-75deg) scale(0.5);
+}
+
+.mode-toggle-btn .icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
 }
 
 html[data-theme="dark"] .mode-toggle-btn .icon-sun {
-  display: block;
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
 }
 
 html[data-theme="dark"] .mode-toggle-btn .icon-moon {
-  display: none;
+  opacity: 0;
+  transform: rotate(75deg) scale(0.5);
 }
 
 /* Pixel 风格动态取色圆点 */
@@ -725,6 +775,11 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
   box-shadow: var(--md-shadow-fab);
   cursor: pointer;
   font-weight: 700;
+  transform-origin: left center;
+  transition:
+    transform 280ms cubic-bezier(0.2, 0.9, 0.2, 1),
+    opacity 220ms var(--ease-m3),
+    box-shadow 220ms var(--ease-m3);
 }
 
 .mobile-dock-trigger svg {
@@ -733,31 +788,42 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
 }
 
 .sidebar-scrim {
-  display: none;
+  display: block;
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.42);
   z-index: 38;
   opacity: 0;
-  transition: opacity 0.25s var(--ease-m3);
+  pointer-events: none;
+  transition: opacity 280ms var(--ease-m3);
 }
 
 .sidebar-scrim.is-open {
-  display: block;
   opacity: 1;
+  pointer-events: auto;
 }
 
 /* ==========================================================================
-   右侧主内容区
+   右侧主内容区 & 双层切换舞台
    ========================================================================== */
-.main-content {
+.stage-viewport {
+  position: relative;
   flex: 1;
   min-width: 0;
   margin-left: calc(var(--sidebar-width) + 20px);
+}
+
+.main-content {
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 20px;
   padding-bottom: 16px;
+}
+
+.app-shell > .main-content {
+  flex: 1;
+  min-width: 0;
 }
 
 /* 站点身份条 / 面包屑（M3 轻量顶栏卡片） */
@@ -1630,6 +1696,24 @@ html[data-theme="dark"] .risk-list code {
   text-overflow: ellipsis;
 }
 
+/* 实况窗胶囊展开/收起可逆容器（从胶囊里拉出，再收回到胶囊里） */
+.capsule-expand-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  max-width: 440px;
+  transition: grid-template-rows 340ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.capsule-expand-shell.is-open {
+  grid-template-rows: 1fr;
+}
+
+.capsule-expand-inner {
+  overflow: hidden;
+  padding: 2px 0 6px;
+}
+
 .capsule-expanded-card {
   width: 100%;
   max-width: 440px;
@@ -1641,6 +1725,17 @@ html[data-theme="dark"] .risk-list code {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  transform-origin: top center;
+  opacity: 0;
+  transform: translate3d(0, -14px, 0) scale(0.92);
+  transition:
+    transform 340ms cubic-bezier(0.2, 0.9, 0.2, 1),
+    opacity 240ms var(--ease-m3);
+}
+
+.capsule-expand-shell.is-open .capsule-expanded-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .capsule-expanded-head {
@@ -1827,6 +1922,10 @@ html[data-theme="dark"] .glass-input {
     color: var(--md-on-secondary-container);
   }
 
+  .side-nav.has-sliding-pill .nav-item.active .nav-icon {
+    background: transparent;
+  }
+
   .nav-item .nav-label {
     font-size: 0.74rem;
     line-height: 1.2;
@@ -1843,7 +1942,7 @@ html[data-theme="dark"] .glass-input {
     gap: 8px;
   }
 
-  .main-content {
+  .stage-viewport {
     margin-left: calc(var(--sidebar-rail-width) + 18px);
   }
 
@@ -1905,6 +2004,10 @@ html[data-theme="dark"] .glass-input {
     background: var(--md-secondary-container) !important;
   }
 
+  body.tablet-sidebar-expanded .side-nav.has-sliding-pill .nav-item.active {
+    background: transparent !important;
+  }
+
   body.tablet-sidebar-expanded .nav-item .nav-icon {
     width: 24px;
     height: 24px;
@@ -1956,6 +2059,12 @@ html[data-theme="dark"] .glass-input {
     box-shadow: var(--md-shadow-fab);
   }
 
+  body.mobile-sidebar-open .mobile-dock-trigger {
+    transform: translate3d(-24px, 0, 0) scale(0.85);
+    opacity: 0;
+    pointer-events: none;
+  }
+
   body.mobile-sidebar-open .glass-sidebar {
     transform: translateX(0);
   }
@@ -1964,8 +2073,11 @@ html[data-theme="dark"] .glass-input {
     overflow: hidden;
   }
 
-  .main-content {
+  .stage-viewport {
     margin-left: 0;
+  }
+
+  .main-content {
     gap: 16px;
   }
 
@@ -2009,33 +2121,203 @@ html[data-theme="dark"] .glass-input {
 }
 
 /* ==========================================================================
-   页面切换动画区（后续自定义右边内容切换动画只需改这里）
+   双向可逆动效系统（「从哪里出来就从哪里回去」 · 双层无断层交叉过渡）
+   自定义所有页面切换动画只需改这一块！
    ========================================================================== */
 .page-stage {
+  position: relative;
+  z-index: 2;
   will-change: transform, opacity;
-  transform-origin: top center;
 }
 
-.page-stage.is-leaving {
-  opacity: 0;
-  transform: translateY(-8px) scale(0.992);
-  transition: opacity 140ms ease, transform 140ms var(--ease-m3);
+.stage-layer-exit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 
-.page-stage.is-entering {
-  animation: m3PageEnter 300ms var(--ease-m3-decel) both;
+/* 1. 主导航 Tab 切换（垂直 Shared-Axis：往下点就向上推入，往上点就原路向下退回） */
+.anim-tab-down-exit {
+  z-index: 1;
+  animation: m3TabDownExit 260ms var(--ease-m3) both;
 }
 
-@keyframes m3PageEnter {
+.anim-tab-down-enter {
+  z-index: 2;
+  animation: m3TabDownEnter 360ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+.anim-tab-up-exit {
+  z-index: 1;
+  animation: m3TabUpExit 260ms var(--ease-m3) both;
+}
+
+.anim-tab-up-enter {
+  z-index: 2;
+  animation: m3TabUpEnter 360ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes m3TabDownExit {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to   { opacity: 0; transform: translate3d(0, -28px, 0) scale(0.986); }
+}
+
+@keyframes m3TabDownEnter {
+  from { opacity: 0; transform: translate3d(0, 32px, 0) scale(0.986); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes m3TabUpExit {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to   { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.986); }
+}
+
+@keyframes m3TabUpEnter {
+  from { opacity: 0; transform: translate3d(0, -32px, 0) scale(0.986); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* 2. 卡片进入详情 / 返回列表（溯源展开 & 原路收回到对应卡片位置） */
+.anim-drill-in-exit {
+  z-index: 1;
+  transform-origin: center top;
+  animation: m3DrillBgOut 260ms var(--ease-m3) both;
+}
+
+.anim-drill-in-enter {
+  z-index: 3;
+  transform-origin: var(--origin-x, 50%) var(--origin-y, 35%);
+  animation: m3DrillIn 380ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+.anim-drill-out-exit {
+  z-index: 3;
+  transform-origin: var(--origin-x, 50%) var(--origin-y, 35%);
+  animation: m3DrillOut 320ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+.anim-drill-out-enter {
+  z-index: 1;
+  transform-origin: center top;
+  animation: m3DrillBgIn 340ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes m3DrillBgOut {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0.97); }
+}
+
+@keyframes m3DrillBgIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes m3DrillIn {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.992);
+    transform: translate3d(var(--delta-x, 0px), var(--delta-y, 20px), 0) scale(0.92);
   }
   to {
     opacity: 1;
-    transform: none;
+    transform: translate3d(0, 0, 0) scale(1);
   }
+}
+
+@keyframes m3DrillOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--delta-x, 0px), var(--delta-y, 20px), 0) scale(0.91);
+  }
+}
+
+/* 3. 同类详情页互切（水平 Shared-Axis：下一个从右进，上一个从左回） */
+.anim-slide-next-exit {
+  z-index: 1;
+  animation: m3SlideNextExit 260ms var(--ease-m3) both;
+}
+
+.anim-slide-next-enter {
+  z-index: 2;
+  animation: m3SlideNextEnter 360ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+.anim-slide-prev-exit {
+  z-index: 1;
+  animation: m3SlidePrevExit 260ms var(--ease-m3) both;
+}
+
+.anim-slide-prev-enter {
+  z-index: 2;
+  animation: m3SlidePrevEnter 360ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes m3SlideNextExit {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to   { opacity: 0; transform: translate3d(-34px, 0, 0) scale(0.988); }
+}
+
+@keyframes m3SlideNextEnter {
+  from { opacity: 0; transform: translate3d(38px, 0, 0) scale(0.988); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes m3SlidePrevExit {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to   { opacity: 0; transform: translate3d(34px, 0, 0) scale(0.988); }
+}
+
+@keyframes m3SlidePrevEnter {
+  from { opacity: 0; transform: translate3d(-38px, 0, 0) scale(0.988); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* 进场内容轻微阶梯层次（drill-out 返回列表时不播放，让底板稳稳接住收回的卡片） */
+.anim-tab-down-enter > *,
+.anim-tab-up-enter > *,
+.anim-slide-next-enter > *,
+.anim-slide-prev-enter > * {
+  animation: m3ChildRise 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+.anim-tab-down-enter > *:nth-child(2),
+.anim-tab-up-enter > *:nth-child(2),
+.anim-slide-next-enter > *:nth-child(2),
+.anim-slide-prev-enter > *:nth-child(2) { animation-delay: 25ms; }
+
+.anim-tab-down-enter > *:nth-child(3),
+.anim-tab-up-enter > *:nth-child(3),
+.anim-slide-next-enter > *:nth-child(3),
+.anim-slide-prev-enter > *:nth-child(3) { animation-delay: 50ms; }
+
+.anim-tab-down-enter > *:nth-child(4),
+.anim-tab-up-enter > *:nth-child(4),
+.anim-slide-next-enter > *:nth-child(4),
+.anim-slide-prev-enter > *:nth-child(4) { animation-delay: 75ms; }
+
+.anim-tab-down-enter > *:nth-child(n+5),
+.anim-tab-up-enter > *:nth-child(n+5),
+.anim-slide-next-enter > *:nth-child(n+5),
+.anim-slide-prev-enter > *:nth-child(n+5) { animation-delay: 95ms; }
+
+@keyframes m3ChildRise {
+  from { opacity: 0.72; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* 笔记筛选平滑收放过渡 */
+.note-card.is-filtered-out {
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
+  transition: opacity 180ms var(--ease-m3), transform 220ms var(--ease-m3);
 }
 
 .stage-loading-card {

@@ -18,7 +18,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./assets/css/common.css?v=20261226">
+  <link rel="stylesheet" href="./assets/css/common.css?v=20261226-2">
 </head>
 <body>
   <!-- Material You 色调环境装饰层 -->
@@ -68,6 +68,7 @@
       </div>
 
       <nav class="side-nav" aria-label="页面菜单">
+        <div class="nav-active-pill" id="navActivePill" aria-hidden="true"></div>
         <a class="nav-item active" href="#/home" data-nav="home" aria-current="page">
           <span class="nav-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -157,8 +158,10 @@
       </div>
     </aside>
 
-    <!-- 右侧动态内容舞台（所有页面与详情碎片都会带动画切换进这里） -->
-    <main class="main-content page-stage" id="pageStage" aria-live="polite"></main>
+    <!-- 右侧动态内容舞台（所有页面与详情碎片都会带双向可逆动画切换进这里） -->
+    <div class="stage-viewport" id="stageViewport">
+      <main class="main-content page-stage" id="pageStage" aria-live="polite"></main>
+    </div>
     <noscript>
       <main class="main-content">
         <div class="glass-card error-card">
@@ -756,6 +759,6 @@
     </footer>
   </template>
 
-  <script src="./assets/js/common.js?v=20261226"></script>
+  <script src="./assets/js/common.js?v=20261226-2"></script>
 </body>
 </html>

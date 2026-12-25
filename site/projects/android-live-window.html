@@ -80,7 +80,7 @@
       <div class="capsule-stage glass-inset">
         <div class="mock-statusbar">
           <span>00:16</span>
-          <button class="live-capsule-pill" type="button" id="liveCapsuleBtn" title="点击展开或收起实况窗卡片">
+          <button class="live-capsule-pill" type="button" id="liveCapsuleBtn" aria-expanded="true" aria-controls="capsuleExpandShell" title="点击展开或收起实况窗卡片">
             <span class="capsule-dot" aria-hidden="true"></span>
             <span class="capsule-title-text" id="capsulePillTitle">🐾白墨实况窗</span>
             <span class="capsule-sub-text" id="capsulePillSub">常驻胶囊运行中</span>
@@ -88,13 +88,17 @@
           <span>5G · 98%</span>
         </div>
 
-        <div class="capsule-expanded-card" id="capsuleExpandedCard">
-          <div class="capsule-expanded-head">
-            <span>Android Live Window · 常驻锁定</span>
-            <span>Android 16 API</span>
+        <div class="capsule-expand-shell is-open" id="capsuleExpandShell">
+          <div class="capsule-expand-inner">
+            <div class="capsule-expanded-card" id="capsuleExpandedCard">
+              <div class="capsule-expanded-head">
+                <span>Android Live Window · 常驻锁定</span>
+                <span>Android 16 API</span>
+              </div>
+              <div class="capsule-expanded-title" id="capsuleExpandedTitle">🐾白墨实况窗</div>
+              <div class="capsule-expanded-body" id="capsuleExpandedBody">Android 16 标准 API 常驻胶囊运行中，支持自定义任意文案！</div>
+            </div>
           </div>
-          <div class="capsule-expanded-title" id="capsuleExpandedTitle">🐾白墨实况窗</div>
-          <div class="capsule-expanded-body" id="capsuleExpandedBody">Android 16 标准 API 常驻胶囊运行中，支持自定义任意文案！</div>
         </div>
       </div>
 
