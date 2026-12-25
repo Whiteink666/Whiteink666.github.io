@@ -1,12 +1,13 @@
 /* ==========================================================================
    🐾白墨🐾Whiteink🐾丨白墨(Whiteink)工作室
-   公共交互脚本：主色调自由调节 / 深浅玻璃切换 / 三端左侧导航 / 液态折射高光
+   Material 3 (Material You) 公共交互脚本：
+   Monet 动态取色 / 深浅模式 / 三端左侧导航 / M3 涟漪反馈 / 代码复制 / 实况窗预览
    ========================================================================== */
 (function () {
   'use strict';
 
   var STORAGE_KEY = 'whiteink_theme';
-  var DEFAULT_THEME = { h: 206, s: 88, l: 62, mode: 'light' };
+  var DEFAULT_THEME = { h: 206, s: 88, l: 52, mode: 'light' };
 
   var PRESET_NAMES = {
     206: '淡蓝',
@@ -86,8 +87,8 @@
     if (slider) {
       slider.addEventListener('input', function () {
         current.h = Number(slider.value);
-        current.s = 84;
-        current.l = 60;
+        current.s = 82;
+        current.l = 52;
         applyTheme(current);
         saveTheme(current);
       });
@@ -144,7 +145,6 @@
       });
     }
 
-    // 点击导航链接后自动收起移动端抽屉
     if (sidebar) {
       sidebar.querySelectorAll('.nav-item').forEach(function (link) {
         link.addEventListener('click', function () {
@@ -167,18 +167,24 @@
     });
   }
 
-  // 液态玻璃指针镜面折射效果（仅桌面精细指针设备启用）
-  function initGlassSheen() {
-    if (!window.matchMedia || !window.matchMedia('(pointer: fine)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Material 3 按压涟漪效果
+  function initMaterialRipple() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    document.querySelectorAll('.glass-card').forEach(function (card) {
-      card.addEventListener('pointermove', function (e) {
-        var rect = card.getBoundingClientRect();
-        var x = ((e.clientX - rect.left) / rect.width) * 100;
-        var y = ((e.clientY - rect.top) / rect.height) * 100;
-        card.style.setProperty('--mx', x.toFixed(1) + '%');
-        card.style.setProperty('--my', y.toFixed(1) + '%');
+    document.querySelectorAll('.glass-btn, .nav-item').forEach(function (el) {
+      el.addEventListener('pointerdown', function (e) {
+        var rect = el.getBoundingClientRect();
+        var size = Math.max(rect.width, rect.height);
+        var ripple = document.createElement('span');
+        ripple.className = 'm3-ripple';
+        ripple.style.width = size + 'px';
+        ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        el.appendChild(ripple);
+        setTimeout(function () {
+          ripple.remove();
+        }, 540);
       });
     });
   }
@@ -280,7 +286,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     initThemeControls();
     initSidebar();
-    initGlassSheen();
+    initMaterialRipple();
     initNoteFilters();
     initCopyButtons();
     initCapsuleDemo();
