@@ -132,6 +132,31 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+html,
+body,
+.side-nav {
+  scrollbar-width: thin;
+  scrollbar-color: var(--md-outline-variant) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--md-outline-variant);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--md-outline);
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -654,19 +679,25 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
   transform: rotate(75deg) scale(0.5);
 }
 
-/* Pixel 风格动态取色圆点 */
+/* Pixel 风格动态取色圆点（固定正圆，避免按钮默认 padding 拉伸成椭圆） */
 .swatch-row {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .swatch-btn {
   position: relative;
-  width: 100%;
-  aspect-ratio: 1;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
   border-radius: 50%;
-  border: 2px solid transparent;
+  border: none;
+  appearance: none;
+  -webkit-appearance: none;
   background: conic-gradient(from 180deg, var(--sw) 0 180deg, color-mix(in srgb, var(--sw) 42%, white) 180deg 360deg);
   cursor: pointer;
   transition: transform 0.2s var(--ease-m3), box-shadow 0.2s var(--ease-m3);
@@ -903,21 +934,6 @@ html[data-theme="dark"] .detail-hero {
   background: var(--md-surface-container-low);
 }
 
-/* Hero 右上角 Expressive 几何色块装饰（Android 16 风格） */
-.hero-card::after {
-  content: "";
-  position: absolute;
-  top: -70px;
-  right: -50px;
-  width: 240px;
-  height: 240px;
-  border-radius: 56px;
-  transform: rotate(22deg);
-  background: var(--md-primary-container);
-  opacity: 0.45;
-  pointer-events: none;
-}
-
 .hero-card > * {
   position: relative;
   z-index: 1;
@@ -925,8 +941,8 @@ html[data-theme="dark"] .detail-hero {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(248px, 0.95fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1.32fr) minmax(292px, 0.95fr);
+  gap: 24px;
   align-items: center;
 }
 
@@ -1007,7 +1023,7 @@ html[data-theme="dark"] .detail-hero {
 }
 
 .stat-tile {
-  padding: 16px 18px;
+  padding: 14px 16px;
   border-radius: 22px;
   background: var(--md-surface-container);
   display: flex;
@@ -1034,14 +1050,15 @@ html[data-theme="dark"] .detail-hero {
 }
 
 .stat-value {
-  font-size: 1.38rem;
+  font-size: 1.26rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--md-on-surface);
 }
 
 .stat-sub {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
   color: var(--md-on-surface-variant);
 }
 
@@ -1850,6 +1867,12 @@ html[data-theme="dark"] .glass-input {
   }
 }
 
+@media (max-width: 1180px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Pad 平板端：经典 Android Material 3 Navigation Rail */
 @media (max-width: 1079px) and (min-width: 768px) {
   .glass-sidebar {
@@ -1979,7 +2002,7 @@ html[data-theme="dark"] .glass-input {
   }
 
   body.tablet-sidebar-expanded .swatch-row {
-    display: grid;
+    display: flex;
   }
 
   body.tablet-sidebar-expanded .theme-widget-foot {
