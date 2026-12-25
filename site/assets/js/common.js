@@ -159,17 +159,25 @@
     document.body.classList.toggle('mobile-sidebar-open', open);
     if (scrim) scrim.classList.toggle('is-open', open);
     if (toggleBtn) toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      requestAnimationFrame(function () {
+        syncSlidingNavPill(true);
+      });
+    }
   }
 
   // ==========================================================================
-  // 左侧导航滑动胶囊指示器（桌面对齐整条胶囊，Pad 折叠轨对齐 56×32 图标胶囊）
+  // 左侧导航滑动胶囊指示器（展开态匹配整条胶囊，收起态 Rail 精准吸附 56×32 图标胶囊）
   // ==========================================================================
-  function isPadRailMode() {
-    return (
-      window.innerWidth >= 768 &&
-      window.innerWidth <= 1079 &&
-      !document.body.classList.contains('tablet-sidebar-expanded')
-    );
+  function isRailMode() {
+    var w = window.innerWidth;
+    if (w >= 1080) {
+      return document.body.classList.contains('desktop-sidebar-collapsed');
+    }
+    if (w >= 768) {
+      return !document.body.classList.contains('tablet-sidebar-expanded');
+    }
+    return false;
   }
 
   function syncSlidingNavPill(immediate) {
@@ -183,7 +191,7 @@
       return;
     }
 
-    var target = isPadRailMode()
+    var target = isRailMode()
       ? (activeItem.querySelector('.nav-icon') || activeItem)
       : activeItem;
 
@@ -232,8 +240,18 @@
 
     if (tabletBtn) {
       tabletBtn.addEventListener('click', function () {
-        document.body.classList.toggle('tablet-sidebar-expanded');
-        schedulePillResync();
+        var w = window.innerWidth;
+        if (w >= 1080) {
+          var collapsed = document.body.classList.toggle('desktop-sidebar-collapsed');
+          tabletBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          schedulePillResync();
+        } else if (w >= 768) {
+          var expanded = document.body.classList.toggle('tablet-sidebar-expanded');
+          tabletBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+          schedulePillResync();
+        } else {
+          setMobileDrawerOpen(false);
+        }
       });
     }
 

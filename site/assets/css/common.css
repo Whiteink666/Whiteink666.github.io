@@ -60,8 +60,8 @@
   --text-muted: #647081;
 
   /* 布局与 Material 3 Expressive 圆角 */
-  --sidebar-width: 276px;
-  --sidebar-rail-width: 88px;
+  --sidebar-width: 272px;
+  --sidebar-rail-width: 84px;
   --radius-xl: 28px;
   --radius-lg: 24px;
   --radius-md: 18px;
@@ -390,23 +390,27 @@ html[data-theme="dark"] .glass-btn:hover {
   margin: 0;
 }
 
-/* 左侧 Material 3 Navigation Drawer（贴紧屏幕左 / 上 / 下边缘） */
+/* 左侧 Material 3 Navigation Drawer（轻盈微悬浮 10px，全端支持一键收起/展开） */
 .glass-sidebar {
   position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
+  top: 10px;
+  bottom: 10px;
+  left: 10px;
   width: var(--sidebar-width);
   display: flex;
   flex-direction: column;
-  padding: 18px 14px;
+  padding: 16px 12px;
   gap: 16px;
   z-index: 40;
-  border-radius: 0;
+  border-radius: 22px;
   background: var(--md-surface-container);
-  border: none;
-  border-right: 1px solid var(--md-outline-variant);
-  box-shadow: none;
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: var(--md-shadow-1);
+  transition:
+    width 280ms var(--ease-m3),
+    padding 280ms var(--ease-m3),
+    transform 300ms var(--ease-m3),
+    box-shadow 260ms var(--ease-m3);
 }
 
 .sidebar-header {
@@ -479,9 +483,9 @@ html[data-theme="dark"] .glass-btn:hover {
 }
 
 .sidebar-collapse-btn {
-  display: none;
-  width: 40px;
-  height: 40px;
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-pill);
   border: none;
   background: transparent;
@@ -490,7 +494,7 @@ html[data-theme="dark"] .glass-btn:hover {
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.2s var(--ease-m3);
+  transition: background-color 0.2s var(--ease-m3), transform 260ms var(--ease-m3);
 }
 
 .sidebar-collapse-btn:hover {
@@ -501,6 +505,7 @@ html[data-theme="dark"] .glass-btn:hover {
 .sidebar-collapse-btn svg {
   width: 20px;
   height: 20px;
+  transition: transform 260ms var(--ease-m3);
 }
 
 /* M3 左侧导航菜单项（带真实可滑动胶囊指示器 .nav-active-pill） */
@@ -796,8 +801,8 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
 .mobile-dock-trigger {
   display: none;
   position: fixed;
-  top: 10px;
-  left: 12px;
+  top: 16px;
+  left: 16px;
   z-index: 35;
   height: 42px;
   padding: 0 14px;
@@ -844,10 +849,11 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
   flex: 1;
   min-width: 0;
   min-height: 100vh;
-  margin-left: var(--sidebar-width);
+  margin-left: calc(var(--sidebar-width) + 10px);
   display: flex;
   flex-direction: column;
   overflow-x: clip;
+  transition: margin-left 280ms var(--ease-m3);
 }
 
 .main-content {
@@ -856,13 +862,13 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
   padding: 0;
 }
 
-/* 中间内容卡片舒适居中，顶栏与页脚保持全宽贴边 */
+/* 中间内容卡片舒适居中，顶栏与页脚保持微悬浮全宽 */
 .main-content > :not(.site-identity-bar):not(.breadcrumb-bar):not(.site-footer) {
-  width: min(1240px, calc(100% - 56px));
+  width: min(1240px, calc(100% - 48px));
   margin-left: auto;
   margin-right: auto;
 }
@@ -876,20 +882,20 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
   min-width: 0;
 }
 
-/* 顶部站点身份条 / 面包屑（全宽贴紧屏幕上沿与右沿） */
+/* 顶部站点身份条 / 面包屑（微悬浮 10px，柔和圆角） */
 .site-identity-bar,
 .breadcrumb-bar {
-  width: 100%;
-  min-height: 60px;
+  width: calc(100% - 20px);
+  margin: 10px 10px 0 10px;
+  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 14px 28px;
-  border-radius: 0;
-  border: none;
-  border-bottom: 1px solid var(--md-outline-variant);
+  padding: 12px 22px;
+  border-radius: 18px;
+  border: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container);
   box-shadow: none;
 }
@@ -1851,19 +1857,18 @@ html[data-theme="dark"] .glass-input {
   color: var(--md-primary);
 }
 
-/* 页脚（全宽贴紧屏幕底沿与右沿） */
+/* 页脚（微悬浮 10px，柔和圆角，与左侧栏底部对齐） */
 .site-footer {
-  width: 100%;
-  padding: 18px 28px;
+  width: calc(100% - 20px);
+  margin: auto 10px 10px 10px;
+  padding: 16px 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: auto;
-  border-radius: 0;
-  border: none;
-  border-top: 1px solid var(--md-outline-variant);
+  border-radius: 18px;
+  border: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container);
   box-shadow: none;
 }
@@ -1899,19 +1904,105 @@ html[data-theme="dark"] .glass-input {
   }
 }
 
-/* Pad 平板端：经典 Android Material 3 Navigation Rail（贴紧左/上/下边缘） */
+/* 电脑端收起态：丝滑折叠为 84px Material 3 Navigation Rail */
+@media (min-width: 1080px) {
+  body.desktop-sidebar-collapsed .glass-sidebar {
+    width: var(--sidebar-rail-width);
+    padding: 14px 8px;
+    align-items: center;
+  }
+
+  body.desktop-sidebar-collapsed .stage-viewport {
+    margin-left: calc(var(--sidebar-rail-width) + 10px);
+  }
+
+  body.desktop-sidebar-collapsed .sidebar-header {
+    flex-direction: column;
+    width: 100%;
+    padding: 0;
+  }
+
+  body.desktop-sidebar-collapsed .brand-card {
+    justify-content: center;
+  }
+
+  body.desktop-sidebar-collapsed .brand-meta,
+  body.desktop-sidebar-collapsed .theme-widget-head .theme-title span,
+  body.desktop-sidebar-collapsed .swatch-row,
+  body.desktop-sidebar-collapsed .hue-slider-wrap,
+  body.desktop-sidebar-collapsed .theme-widget-foot,
+  body.desktop-sidebar-collapsed .sidebar-site-id {
+    display: none;
+  }
+
+  body.desktop-sidebar-collapsed .sidebar-collapse-btn svg {
+    transform: rotate(180deg);
+  }
+
+  body.desktop-sidebar-collapsed .side-nav {
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+  }
+
+  body.desktop-sidebar-collapsed .nav-item {
+    width: 68px;
+    height: auto;
+    padding: 4px 0;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 16px;
+    background: transparent !important;
+  }
+
+  body.desktop-sidebar-collapsed .nav-item .nav-icon {
+    width: 56px;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    transition: background-color 0.2s var(--ease-m3);
+  }
+
+  body.desktop-sidebar-collapsed .nav-item:hover .nav-icon {
+    background: var(--md-state-hover);
+  }
+
+  body.desktop-sidebar-collapsed .nav-item.active .nav-icon {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+  }
+
+  body.desktop-sidebar-collapsed .side-nav.has-sliding-pill .nav-item.active .nav-icon {
+    background: transparent;
+  }
+
+  body.desktop-sidebar-collapsed .nav-item .nav-label {
+    font-size: 0.74rem;
+    line-height: 1.2;
+  }
+
+  body.desktop-sidebar-collapsed .theme-widget {
+    padding: 8px;
+    align-items: center;
+    border-radius: 18px;
+  }
+
+  body.desktop-sidebar-collapsed .theme-widget-head {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* Pad 平板端：经典 Android Material 3 Navigation Rail（微悬浮 10px） */
 @media (max-width: 1079px) and (min-width: 768px) {
   .glass-sidebar {
-    left: 0;
-    top: 0;
-    bottom: 0;
+    left: 10px;
+    top: 10px;
+    bottom: 10px;
     width: var(--sidebar-rail-width);
-    padding: 16px 8px;
-    border-radius: 0;
-    border: none;
-    border-right: 1px solid var(--md-outline-variant);
+    padding: 14px 8px;
+    border-radius: 22px;
+    border: 1px solid var(--md-outline-variant);
     align-items: center;
-    transition: width 0.28s var(--ease-m3), padding 0.28s var(--ease-m3);
   }
 
   .sidebar-header {
@@ -1995,14 +2086,14 @@ html[data-theme="dark"] .glass-input {
   }
 
   .stage-viewport {
-    margin-left: var(--sidebar-rail-width);
+    margin-left: calc(var(--sidebar-rail-width) + 10px);
   }
 
   /* Pad 展开为完整 Drawer */
   body.tablet-sidebar-expanded .glass-sidebar {
     width: var(--sidebar-width);
-    padding: 18px 14px;
-    border-radius: 0 24px 24px 0;
+    padding: 16px 12px;
+    border-radius: 22px;
     align-items: stretch;
     box-shadow: var(--md-shadow-fab);
   }
@@ -2101,13 +2192,13 @@ html[data-theme="dark"] .glass-input {
   }
 
   .glass-sidebar {
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: min(304px, 84vw);
-    border-radius: 0 28px 28px 0;
-    border-left: none;
-    transform: translateX(-105%);
+    top: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: min(296px, calc(100vw - 28px));
+    border-radius: 24px;
+    border: 1px solid var(--md-outline-variant);
+    transform: translateX(calc(-100% - 24px));
     transition: transform 0.3s var(--ease-m3);
     box-shadow: var(--md-shadow-fab);
   }
@@ -2135,7 +2226,7 @@ html[data-theme="dark"] .glass-input {
   }
 
   .main-content > :not(.site-identity-bar):not(.breadcrumb-bar):not(.site-footer) {
-    width: calc(100% - 28px);
+    width: calc(100% - 24px);
   }
 
   .hero-card,
@@ -2172,12 +2263,18 @@ html[data-theme="dark"] .glass-input {
 
   .site-identity-bar,
   .breadcrumb-bar {
-    min-height: 62px;
-    padding: 12px 14px 12px 108px;
+    width: calc(100% - 16px);
+    margin: 8px 8px 0 8px;
+    min-height: 58px;
+    padding: 10px 14px 10px 108px;
+    border-radius: 18px;
   }
 
   .site-footer {
-    padding: 16px 14px;
+    width: calc(100% - 16px);
+    margin: auto 8px 8px 8px;
+    padding: 14px 16px;
+    border-radius: 18px;
   }
 }
 
