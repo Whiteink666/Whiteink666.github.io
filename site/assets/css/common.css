@@ -383,27 +383,29 @@ html[data-theme="dark"] .glass-btn:hover {
 .app-shell {
   display: flex;
   min-height: 100vh;
-  padding: 16px;
-  gap: 20px;
-  max-width: 1440px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  gap: 0;
+  margin: 0;
 }
 
-/* 左侧 Material 3 Navigation Drawer */
+/* 左侧 Material 3 Navigation Drawer（贴紧屏幕左 / 上 / 下边缘） */
 .glass-sidebar {
   position: fixed;
-  top: 16px;
-  bottom: 16px;
-  left: max(16px, calc((100vw - 1440px) / 2 + 16px));
+  top: 0;
+  bottom: 0;
+  left: 0;
   width: var(--sidebar-width);
   display: flex;
   flex-direction: column;
-  padding: 16px 12px;
+  padding: 18px 14px;
   gap: 16px;
   z-index: 40;
-  border-radius: var(--radius-xl);
+  border-radius: 0;
   background: var(--md-surface-container);
-  border: 1px solid var(--md-outline-variant);
+  border: none;
+  border-right: 1px solid var(--md-outline-variant);
   box-shadow: none;
 }
 
@@ -794,12 +796,12 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
 .mobile-dock-trigger {
   display: none;
   position: fixed;
-  top: 14px;
-  left: 14px;
+  top: 10px;
+  left: 12px;
   z-index: 35;
-  height: 46px;
-  padding: 0 18px;
-  border-radius: 16px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 14px;
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
   border: none;
@@ -841,15 +843,32 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
   position: relative;
   flex: 1;
   min-width: 0;
-  margin-left: calc(var(--sidebar-width) + 20px);
+  min-height: 100vh;
+  margin-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
 }
 
 .main-content {
+  flex: 1;
+  min-height: 100vh;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding-bottom: 16px;
+  gap: 22px;
+  padding: 0;
+}
+
+/* 中间内容卡片舒适居中，顶栏与页脚保持全宽贴边 */
+.main-content > :not(.site-identity-bar):not(.breadcrumb-bar):not(.site-footer) {
+  width: min(1240px, calc(100% - 56px));
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.main-content > .error-card {
+  margin-top: 40px;
 }
 
 .app-shell > .main-content {
@@ -857,17 +876,21 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
   min-width: 0;
 }
 
-/* 站点身份条 / 面包屑（M3 轻量顶栏卡片） */
+/* 顶部站点身份条 / 面包屑（全宽贴紧屏幕上沿与右沿） */
 .site-identity-bar,
 .breadcrumb-bar {
+  width: 100%;
+  min-height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 14px 20px;
+  padding: 14px 28px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container);
-  border-color: transparent;
   box-shadow: none;
 }
 
@@ -1828,17 +1851,20 @@ html[data-theme="dark"] .glass-input {
   color: var(--md-primary);
 }
 
-/* 页脚 */
+/* 页脚（全宽贴紧屏幕底沿与右沿） */
 .site-footer {
-  padding: 18px 22px;
+  width: 100%;
+  padding: 18px 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: auto;
+  border-radius: 0;
+  border: none;
+  border-top: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container);
-  border-color: transparent;
   box-shadow: none;
 }
 
@@ -1873,14 +1899,17 @@ html[data-theme="dark"] .glass-input {
   }
 }
 
-/* Pad 平板端：经典 Android Material 3 Navigation Rail */
+/* Pad 平板端：经典 Android Material 3 Navigation Rail（贴紧左/上/下边缘） */
 @media (max-width: 1079px) and (min-width: 768px) {
   .glass-sidebar {
-    left: 14px;
-    top: 14px;
-    bottom: 14px;
+    left: 0;
+    top: 0;
+    bottom: 0;
     width: var(--sidebar-rail-width);
-    padding: 14px 8px;
+    padding: 16px 8px;
+    border-radius: 0;
+    border: none;
+    border-right: 1px solid var(--md-outline-variant);
     align-items: center;
     transition: width 0.28s var(--ease-m3), padding 0.28s var(--ease-m3);
   }
@@ -1966,13 +1995,14 @@ html[data-theme="dark"] .glass-input {
   }
 
   .stage-viewport {
-    margin-left: calc(var(--sidebar-rail-width) + 18px);
+    margin-left: var(--sidebar-rail-width);
   }
 
   /* Pad 展开为完整 Drawer */
   body.tablet-sidebar-expanded .glass-sidebar {
     width: var(--sidebar-width);
-    padding: 16px 12px;
+    padding: 18px 14px;
+    border-radius: 0 24px 24px 0;
     align-items: stretch;
     box-shadow: var(--md-shadow-fab);
   }
@@ -2062,7 +2092,7 @@ html[data-theme="dark"] .glass-input {
 /* 手机端：标准 Material 3 左侧 Modal Navigation Drawer */
 @media (max-width: 767px) {
   .app-shell {
-    padding: 72px 14px 18px;
+    padding: 0;
     gap: 0;
   }
 
@@ -2104,6 +2134,10 @@ html[data-theme="dark"] .glass-input {
     gap: 16px;
   }
 
+  .main-content > :not(.site-identity-bar):not(.breadcrumb-bar):not(.site-footer) {
+    width: calc(100% - 28px);
+  }
+
   .hero-card,
   .about-hero,
   .detail-hero,
@@ -2137,9 +2171,13 @@ html[data-theme="dark"] .glass-input {
   }
 
   .site-identity-bar,
-  .breadcrumb-bar,
+  .breadcrumb-bar {
+    min-height: 62px;
+    padding: 12px 14px 12px 108px;
+  }
+
   .site-footer {
-    padding: 14px 16px;
+    padding: 16px 14px;
   }
 }
 
@@ -2159,6 +2197,7 @@ html[data-theme="dark"] .glass-input {
   right: 0;
   top: 0;
   width: 100%;
+  min-height: 100vh;
   pointer-events: none;
   will-change: transform, opacity;
 }
