@@ -174,7 +174,7 @@ html[data-accent-mode="google"][data-theme="dark"] {
 
 html[data-accent-mode="google"] .glass-btn-primary {
   color: #ffffff;
-  background: linear-gradient(120deg, #4285f4 0%, #34a853 33%, #f4b400 66%, #ea4335 100%);
+  background: linear-gradient(120deg, #1a73e8 0%, #1e8e3e 33%, #e37400 66%, #d93025 100%);
   background-size: 240% 240%;
   animation: googleRainbowFlow 8s ease-in-out infinite;
 }
@@ -437,7 +437,7 @@ html[data-theme="dark"] .ambient-orb {
   display: none;
 }
 
-/* Google Material 3 Expressive 几何动态背景（GPU 合成，双层闭环无缝运动） */
+/* Google Material 3 Expressive 实时变形动态壁纸画布 */
 .google-bg-stage {
   position: absolute;
   inset: 0;
@@ -446,160 +446,57 @@ html[data-theme="dark"] .ambient-orb {
   opacity: 1;
   transform: scale(1);
   transition:
-    opacity 420ms var(--ease-m3),
-    transform 420ms var(--ease-m3);
+    opacity 450ms var(--ease-m3),
+    transform 450ms var(--ease-m3);
+}
+
+.google-bg-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 html[data-dynamic-bg="off"] .google-bg-stage {
   opacity: 0;
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
-html[data-dynamic-bg="off"] .google-bg-stage * {
-  animation-play-state: paused !important;
+/* 开启动态壁纸时，材质表面呈现轻透磨砂，让极光与变形几何温柔透出 */
+html:not([data-dynamic-bg="off"]) .glass-card {
+  background: color-mix(in srgb, var(--md-surface-container-lowest) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(1.28);
+  -webkit-backdrop-filter: blur(18px) saturate(1.28);
 }
 
-.bg-orbit {
-  position: absolute;
-  pointer-events: none;
-  will-change: transform;
+html[data-theme="dark"]:not([data-dynamic-bg="off"]) .glass-card {
+  background: color-mix(in srgb, var(--md-surface-container-low) 78%, transparent);
 }
 
-.bg-figure {
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  will-change: transform;
+html:not([data-dynamic-bg="off"]) .glass-sidebar {
+  background: color-mix(in srgb, var(--md-surface-container) 82%, transparent);
+  backdrop-filter: blur(20px) saturate(1.28);
+  -webkit-backdrop-filter: blur(20px) saturate(1.28);
 }
 
-.bg-shape {
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0.28;
-  transition: color 360ms var(--ease-m3), opacity 360ms var(--ease-m3);
+html:not([data-dynamic-bg="off"]) .site-identity-bar,
+html:not([data-dynamic-bg="off"]) .breadcrumb-bar,
+html:not([data-dynamic-bg="off"]) .site-footer {
+  background: color-mix(in srgb, var(--md-surface-container) 80%, transparent);
+  backdrop-filter: blur(16px) saturate(1.22);
+  -webkit-backdrop-filter: blur(16px) saturate(1.22);
 }
 
-html[data-accent-mode="google"] .bg-shape {
-  opacity: 0.31;
+html:not([data-dynamic-bg="off"]) .risk-alert-card {
+  background: color-mix(in srgb, var(--md-warn-surface) 88%, transparent);
 }
 
-html[data-theme="dark"] .bg-shape {
-  opacity: 0.17;
+html:not([data-dynamic-bg="off"]) .theme-widget {
+  background: color-mix(in srgb, var(--md-surface-container-lowest) 86%, transparent);
 }
 
-html[data-accent-mode="google"][data-theme="dark"] .bg-shape {
-  opacity: 0.22;
-}
-
-.bg-shape-1 { color: var(--bg-shape-1); }
-.bg-shape-2 { color: var(--bg-shape-4); }
-.bg-shape-3 { color: var(--bg-shape-2); }
-.bg-shape-4 { color: var(--bg-shape-3); }
-.bg-shape-5 { color: var(--bg-shape-1); }
-.bg-shape-6 { color: var(--bg-shape-4); }
-.bg-shape-7 { color: var(--bg-shape-3); }
-
-/* 7 个几何图形分布（使用 clamp 自适应手机 / 平板 / 电脑） */
-.bg-orbit-1 {
-  top: -6%;
-  right: -3%;
-  width: clamp(190px, 24vw, 360px);
-  height: clamp(190px, 24vw, 360px);
-  animation: bgDrift1 23s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-}
-.bg-figure-1 { animation: bgSpinCW 48s linear infinite; }
-
-.bg-orbit-2 {
-  bottom: 4%;
-  left: 6%;
-  width: clamp(120px, 14vw, 220px);
-  height: clamp(120px, 14vw, 220px);
-  animation: bgDrift2 19s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-}
-.bg-figure-2 { animation: bgSpinCCW 34s linear infinite; }
-
-.bg-orbit-3 {
-  top: 40%;
-  right: 4%;
-  width: clamp(140px, 18vw, 270px);
-  height: clamp(140px, 18vw, 270px);
-  animation: bgDrift3 27s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-}
-.bg-figure-3 { animation: bgSpinCW 42s linear infinite; }
-
-.bg-orbit-4 {
-  top: 8%;
-  left: 36%;
-  width: clamp(110px, 13vw, 195px);
-  height: clamp(110px, 13vw, 195px);
-  animation: bgDrift4 21s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-}
-.bg-figure-4 { animation: bgSpinCCW 39s linear infinite; }
-
-.bg-orbit-5 {
-  bottom: -7%;
-  right: 14%;
-  width: clamp(160px, 20vw, 300px);
-  height: clamp(160px, 20vw, 300px);
-  animation: bgDrift2 25s cubic-bezier(0.37, 0, 0.63, 1) infinite reverse;
-}
-.bg-figure-5 { animation: bgSpinCW 54s linear infinite; }
-
-.bg-orbit-6 {
-  top: 52%;
-  left: 18%;
-  width: clamp(145px, 16vw, 250px);
-  height: clamp(72px, 8vw, 125px);
-  animation: bgDrift1 22s cubic-bezier(0.37, 0, 0.63, 1) infinite reverse;
-}
-.bg-figure-6 { animation: bgSpinCCW 46s linear infinite; }
-
-.bg-orbit-7 {
-  bottom: 18%;
-  left: 44%;
-  width: clamp(120px, 15vw, 225px);
-  height: clamp(120px, 15vw, 225px);
-  animation: bgDrift3 24s cubic-bezier(0.37, 0, 0.63, 1) infinite reverse;
-}
-.bg-figure-7 { animation: bgSpinCW 40s linear infinite; }
-
-@keyframes bgDrift1 {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  25%      { transform: translate3d(-24px, 22px, 0); }
-  50%      { transform: translate3d(-10px, 44px, 0); }
-  75%      { transform: translate3d(18px, 16px, 0); }
-}
-
-@keyframes bgDrift2 {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  33%      { transform: translate3d(28px, -22px, 0); }
-  66%      { transform: translate3d(-16px, -32px, 0); }
-}
-
-@keyframes bgDrift3 {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  25%      { transform: translate3d(22px, -18px, 0); }
-  50%      { transform: translate3d(-18px, -34px, 0); }
-  75%      { transform: translate3d(-26px, 14px, 0); }
-}
-
-@keyframes bgDrift4 {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  33%      { transform: translate3d(-20px, 26px, 0); }
-  66%      { transform: translate3d(26px, 14px, 0); }
-}
-
-@keyframes bgSpinCW {
-  0%   { transform: rotate(0deg) scale(1); }
-  50%  { transform: rotate(180deg) scale(1.06); }
-  100% { transform: rotate(360deg) scale(1); }
-}
-
-@keyframes bgSpinCCW {
-  0%   { transform: rotate(360deg) scale(1); }
-  50%  { transform: rotate(180deg) scale(0.95); }
-  100% { transform: rotate(0deg) scale(1); }
+html[data-theme="dark"]:not([data-dynamic-bg="off"]) .theme-widget {
+  background: color-mix(in srgb, var(--md-surface-container-low) 84%, transparent);
 }
 
 /* ==========================================================================

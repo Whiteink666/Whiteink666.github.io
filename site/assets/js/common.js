@@ -157,6 +157,10 @@
       bgToggle.classList.toggle('is-on', bgOn);
       bgToggle.setAttribute('aria-checked', bgOn ? 'true' : 'false');
     }
+
+    if (typeof syncWallpaperTheme === 'function') {
+      syncWallpaperTheme(theme);
+    }
   }
 
   function triggerThemeTransition() {
@@ -184,6 +188,7 @@
         current.l = Number(btn.getAttribute('data-l'));
         applyTheme(current);
         saveTheme(current);
+        pulseWallpaper('theme');
       });
     });
 
@@ -206,6 +211,7 @@
         current.mode = current.mode === 'dark' ? 'light' : 'dark';
         applyTheme(current);
         saveTheme(current);
+        pulseWallpaper('theme');
       });
     }
 
@@ -1147,6 +1153,7 @@
         viewport.classList.add('is-animating');
         if (exitFrame) exitFrame.classList.add('anim-' + transType + '-exit');
         stageEl.classList.add('anim-' + transType + '-enter');
+        pulseWallpaper(transType);
 
         activeAnimEndTarget = stageEl;
         activeAnimEndHandler = function (e) {
@@ -1165,8 +1172,455 @@
     });
   }
 
+  // ==========================================================================
+  // Google Material 3 Expressive 实时变形动态壁纸引擎（60fps Canvas · 三阶贝塞尔变形）
+  // ==========================================================================
+  var wpState = {
+    canvas: null,
+    ctx: null,
+    width: 0,
+    height: 0,
+    dpr: 1,
+    rafId: null,
+    pauseTimer: null,
+    lastTime: 0,
+    elapsed: 0,
+    active: true,
+    dark: false,
+    colors: [[66, 165, 245], [56, 189, 248], [129, 140, 248], [45, 212, 191]],
+    targetColors: [[66, 165, 245], [56, 189, 248], [129, 140, 248], [45, 212, 191]],
+    pointerX: 0.5,
+    pointerY: 0.5,
+    smoothPX: 0.5,
+    smoothPY: 0.5,
+    impX: 0,
+    impY: 0,
+    impScale: 0,
+    shapes: [],
+    auroras: [],
+    sparkles: [],
+    shapeDefs: []
+  };
+
+  function hslToRgb(h, s, l) {
+    h = ((h % 360) + 360) % 360;
+    s /= 100;
+    l /= 100;
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    var m = l - c / 2;
+    var r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+  }
+
+  function quinticSmooth(t) {
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  }
+
+  function buildWallpaperShapeDefs() {
+    var N = 48;
+    function sample(fn) {
+      var arr = new Array(N);
+      for (var i = 0; i < N; i++) {
+        var a = (Math.PI * 2 * i) / N;
+        arr[i] = fn(a);
+      }
+      return arr;
+    }
+    return [
+      // 0: 8-lobe Material flower
+      sample(function (a) {
+        var r = 0.85 + 0.15 * Math.cos(8 * a);
+        return [r * Math.cos(a), r * Math.sin(a)];
+      }),
+      // 1: 4-point Gemini sparkle
+      sample(function (a) {
+        var r = 0.34 + 0.66 * Math.pow((1 + Math.cos(4 * a)) * 0.5, 1.8);
+        return [r * Math.cos(a), r * Math.sin(a)];
+      }),
+      // 2: 4-lobe Material clover
+      sample(function (a) {
+        var r = 0.70 + 0.30 * Math.cos(4 * a);
+        return [r * Math.cos(a), r * Math.sin(a)];
+      }),
+      // 3: G2 superellipse squircle
+      sample(function (a) {
+        var ca = Math.abs(Math.cos(a));
+        var sa = Math.abs(Math.sin(a));
+        var r = Math.pow(Math.pow(ca, 4.5) + Math.pow(sa, 4.5), -1 / 4.5);
+        return [r * Math.cos(a), r * Math.sin(a)];
+      }),
+      // 4: 3-lobe Material soft triangle
+      sample(function (a) {
+        var r = 0.78 + 0.22 * Math.cos(3 * a);
+        return [r * Math.cos(a), r * Math.sin(a)];
+      }),
+      // 5: Soft capsule pill
+      sample(function (a) {
+        var rx = 1.32, ry = 0.68;
+        var ca = Math.abs(Math.cos(a) / rx);
+        var sa = Math.abs(Math.sin(a) / ry);
+        var r = Math.pow(Math.pow(ca, 4.5) + Math.pow(sa, 4.5), -1 / 4.5);
+        return [r * Math.cos(a), r * Math.sin(a)];
+      }),
+      // 6: 12-lobe Android 16 scallop
+      sample(function (a) {
+        var r = 0.90 + 0.10 * Math.cos(12 * a);
+        return [r * Math.cos(a), r * Math.sin(a)];
+      })
+    ];
+  }
+
+  function traceCubicBezierPolygon(ctx, pts) {
+    var n = pts.length;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 0; i < n; i++) {
+      var p0 = pts[(i - 1 + n) % n];
+      var p1 = pts[i];
+      var p2 = pts[(i + 1) % n];
+      var p3 = pts[(i + 2) % n];
+      var c1x = p1[0] + (p2[0] - p0[0]) / 6;
+      var c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      var c2x = p2[0] - (p3[0] - p1[0]) / 6;
+      var c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, p2[0], p2[1]);
+    }
+    ctx.closePath();
+  }
+
+  function buildWallpaperEntities() {
+    wpState.shapeDefs = buildWallpaperShapeDefs();
+    wpState.auroras = [
+      { bx: 0.18, by: 0.20, ax: 0.14, ay: 0.12, fx: 0.14, fy: 0.19, ph: 0.0, r: 0.44, ci: 0 },
+      { bx: 0.82, by: 0.26, ax: 0.15, ay: 0.14, fx: 0.17, fy: 0.13, ph: 1.7, r: 0.42, ci: 1 },
+      { bx: 0.72, by: 0.78, ax: 0.16, ay: 0.12, fx: 0.12, fy: 0.16, ph: 3.1, r: 0.46, ci: 2 },
+      { bx: 0.28, by: 0.76, ax: 0.13, ay: 0.15, fx: 0.16, fy: 0.11, ph: 4.5, r: 0.40, ci: 3 }
+    ];
+
+    var specs = [
+      { bx: 0.90, by: 0.14, ax: 0.07, ay: 0.08, fx: 0.21, fy: 0.17, ph: 0.4, size: 0.16, rotSpd: 0.24, depth: 0.9, ring: false, ci: 0, s0: 0, dur: 4.4 },
+      { bx: 0.10, by: 0.84, ax: 0.08, ay: 0.07, fx: 0.18, fy: 0.22, ph: 1.9, size: 0.13, rotSpd: -0.32, depth: 1.1, ring: false, ci: 3, s0: 1, dur: 3.9 },
+      { bx: 0.84, by: 0.62, ax: 0.09, ay: 0.08, fx: 0.16, fy: 0.19, ph: 3.2, size: 0.14, rotSpd: 0.20, depth: 0.8, ring: true,  ci: 1, s0: 2, dur: 5.2 },
+      { bx: 0.36, by: 0.12, ax: 0.10, ay: 0.06, fx: 0.23, fy: 0.15, ph: 4.6, size: 0.10, rotSpd: -0.28, depth: 1.2, ring: false, ci: 2, s0: 3, dur: 4.7 },
+      { bx: 0.22, by: 0.52, ax: 0.09, ay: 0.09, fx: 0.19, fy: 0.21, ph: 2.5, size: 0.15, rotSpd: 0.18, depth: 0.7, ring: true,  ci: 0, s0: 5, dur: 5.8 },
+      { bx: 0.62, by: 0.88, ax: 0.10, ay: 0.07, fx: 0.17, fy: 0.23, ph: 0.9, size: 0.12, rotSpd: -0.22, depth: 1.0, ring: false, ci: 2, s0: 4, dur: 4.2 },
+      { bx: 0.56, by: 0.32, ax: 0.11, ay: 0.09, fx: 0.20, fy: 0.14, ph: 5.1, size: 0.11, rotSpd: 0.26, depth: 0.6, ring: false, ci: 1, s0: 6, dur: 6.1 },
+      { bx: 0.92, by: 0.88, ax: 0.06, ay: 0.08, fx: 0.24, fy: 0.18, ph: 1.3, size: 0.11, rotSpd: -0.19, depth: 1.15, ring: true, ci: 3, s0: 3, dur: 4.9 },
+      { bx: 0.08, by: 0.24, ax: 0.08, ay: 0.07, fx: 0.15, fy: 0.20, ph: 3.8, size: 0.09, rotSpd: 0.34, depth: 1.3, ring: false, ci: 2, s0: 1, dur: 3.8 }
+    ];
+
+    wpState.shapes = specs.map(function (sp, idx) {
+      return {
+        bx: sp.bx, by: sp.by, ax: sp.ax, ay: sp.ay, fx: sp.fx, fy: sp.fy, ph: sp.ph,
+        size: sp.size, rotSpd: sp.rotSpd, rot: idx * 0.7, depth: sp.depth, ring: sp.ring,
+        ci: sp.ci, colorTimer: idx * 1.1,
+        fromShape: sp.s0,
+        toShape: (sp.s0 + 1 + (idx % 3)) % wpState.shapeDefs.length,
+        morphT: (idx * 0.19) % 1,
+        dur: sp.dur
+      };
+    });
+
+    wpState.sparkles = [];
+    for (var i = 0; i < 14; i++) {
+      wpState.sparkles.push({
+        bx: 0.08 + ((i * 0.173) % 0.84),
+        by: 0.08 + ((i * 0.291) % 0.84),
+        ax: 0.03 + (i % 4) * 0.014,
+        ay: 0.03 + ((i + 1) % 4) * 0.012,
+        fx: 0.25 + (i % 5) * 0.06,
+        fy: 0.22 + ((i + 2) % 5) * 0.05,
+        ph: i * 1.37,
+        size: 3.5 + (i % 4) * 2.2,
+        star: i % 2 === 0,
+        ci: i % 4,
+        twinkleSpd: 1.2 + (i % 4) * 0.35
+      });
+    }
+  }
+
+  function resizeWallpaperCanvas() {
+    if (!wpState.canvas || !wpState.ctx) return;
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    wpState.width = w;
+    wpState.height = h;
+    wpState.dpr = dpr;
+    wpState.canvas.width = Math.max(1, Math.round(w * dpr));
+    wpState.canvas.height = Math.max(1, Math.round(h * dpr));
+    wpState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function advanceShapeMorph(sh) {
+    sh.fromShape = sh.toShape;
+    var next = (sh.toShape + 1 + Math.floor(Math.random() * 3)) % wpState.shapeDefs.length;
+    if (next === sh.fromShape) next = (sh.fromShape + 1) % wpState.shapeDefs.length;
+    sh.toShape = next;
+    sh.morphT = 0;
+  }
+
+  function drawWallpaperFrame(dt) {
+    var ctx = wpState.ctx;
+    var W = wpState.width;
+    var H = wpState.height;
+    if (!ctx || !W || !H) return;
+
+    wpState.elapsed += dt;
+    var t = wpState.elapsed;
+
+    // Smooth RGB palette interpolation
+    var lerpK = 1 - Math.exp(-5.0 * Math.max(dt, 0.001));
+    for (var c = 0; c < 4; c++) {
+      for (var ch = 0; ch < 3; ch++) {
+        wpState.colors[c][ch] += (wpState.targetColors[c][ch] - wpState.colors[c][ch]) * lerpK;
+      }
+    }
+
+    // Smooth pointer parallax & kinetic impulses
+    var pLerp = 1 - Math.exp(-4.2 * Math.max(dt, 0.001));
+    wpState.smoothPX += (wpState.pointerX - wpState.smoothPX) * pLerp;
+    wpState.smoothPY += (wpState.pointerY - wpState.smoothPY) * pLerp;
+    var impDecay = Math.exp(-3.4 * Math.max(dt, 0.001));
+    wpState.impX *= impDecay;
+    wpState.impY *= impDecay;
+    wpState.impScale *= impDecay;
+
+    ctx.clearRect(0, 0, W, H);
+    var maxDim = Math.max(W, H);
+    var minDim = Math.min(W, H);
+    var isDark = wpState.dark;
+
+    // Layer 1: Flowing color aurora mesh glows
+    var auroraAlpha = isDark ? 0.24 : 0.30;
+    for (var a = 0; a < wpState.auroras.length; a++) {
+      var au = wpState.auroras[a];
+      var ax = (au.bx + au.ax * Math.sin(t * au.fx + au.ph)) * W + (wpState.smoothPX - 0.5) * 40 + wpState.impX * 0.4;
+      var ay = (au.by + au.ay * Math.cos(t * au.fy + au.ph * 1.1)) * H + (wpState.smoothPY - 0.5) * 40 + wpState.impY * 0.4;
+      var ar = maxDim * au.r;
+      var col = wpState.colors[au.ci];
+      var r = col[0] | 0, g = col[1] | 0, b = col[2] | 0;
+      var grad = ctx.createRadialGradient(ax, ay, 0, ax, ay, ar);
+      grad.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + auroraAlpha + ')');
+      grad.addColorStop(0.55, 'rgba(' + r + ',' + g + ',' + b + ',' + (auroraAlpha * 0.42) + ')');
+      grad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(ax, ay, ar, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Layer 2: Morphing Google Material 3 Expressive shapes
+    var shapeFillAlpha = isDark ? 0.22 : 0.30;
+    var shapeRingAlpha = isDark ? 0.28 : 0.34;
+    for (var i = 0; i < wpState.shapes.length; i++) {
+      var sh = wpState.shapes[i];
+      sh.morphT += dt / sh.dur;
+      if (sh.morphT >= 1) {
+        sh.morphT = 0;
+        advanceShapeMorph(sh);
+      }
+      sh.colorTimer += dt;
+      sh.rot += sh.rotSpd * dt;
+
+      var easeT = quinticSmooth(sh.morphT);
+      var bloom = 1 + 0.085 * Math.sin(Math.PI * easeT) + wpState.impScale * 0.09;
+      var radius = clamp(maxDim * sh.size, minDim * 0.14, 340) * bloom;
+
+      var sx = (sh.bx + sh.ax * Math.sin(t * sh.fx + sh.ph)) * W +
+        (wpState.smoothPX - 0.5) * 62 * sh.depth + wpState.impX * sh.depth;
+      var sy = (sh.by + sh.ay * Math.cos(t * sh.fy + sh.ph * 1.15)) * H +
+        (wpState.smoothPY - 0.5) * 52 * sh.depth + wpState.impY * sh.depth;
+
+      var fromPts = wpState.shapeDefs[sh.fromShape];
+      var toPts = wpState.shapeDefs[sh.toShape];
+      var N = fromPts.length;
+      var cosR = Math.cos(sh.rot);
+      var sinR = Math.sin(sh.rot);
+      var pts = new Array(N);
+      for (var k = 0; k < N; k++) {
+        var lx = fromPts[k][0] + (toPts[k][0] - fromPts[k][0]) * easeT;
+        var ly = fromPts[k][1] + (toPts[k][1] - fromPts[k][1]) * easeT;
+        pts[k] = [
+          sx + (lx * cosR - ly * sinR) * radius,
+          sy + (lx * sinR + ly * cosR) * radius
+        ];
+      }
+
+      var c1 = wpState.colors[(sh.ci + Math.floor(sh.colorTimer / 11)) % 4];
+      var c2 = wpState.colors[(sh.ci + 1 + Math.floor(sh.colorTimer / 11)) % 4];
+      var sGrad = ctx.createLinearGradient(sx - radius, sy - radius, sx + radius, sy + radius);
+      var alpha = sh.ring ? shapeRingAlpha : shapeFillAlpha;
+      sGrad.addColorStop(0, 'rgba(' + (c1[0] | 0) + ',' + (c1[1] | 0) + ',' + (c1[2] | 0) + ',' + alpha + ')');
+      sGrad.addColorStop(1, 'rgba(' + (c2[0] | 0) + ',' + (c2[1] | 0) + ',' + (c2[2] | 0) + ',' + (alpha * 0.72) + ')');
+
+      traceCubicBezierPolygon(ctx, pts);
+      if (sh.ring) {
+        ctx.strokeStyle = sGrad;
+        ctx.lineWidth = clamp(radius * 0.17, 10, 28);
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = sGrad;
+        ctx.fill();
+      }
+    }
+
+    // Layer 3: Subtle floating Gemini micro-sparkles & dots
+    for (var s = 0; s < wpState.sparkles.length; s++) {
+      var sp = wpState.sparkles[s];
+      var px = (sp.bx + sp.ax * Math.sin(t * sp.fx + sp.ph)) * W + (wpState.smoothPX - 0.5) * 32;
+      var py = (sp.by + sp.ay * Math.cos(t * sp.fy + sp.ph)) * H + (wpState.smoothPY - 0.5) * 28;
+      var twinkle = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * sp.twinkleSpd + sp.ph * 2));
+      if (isDark) twinkle *= 0.85;
+      var sc = wpState.colors[sp.ci];
+      ctx.fillStyle = 'rgba(' + (sc[0] | 0) + ',' + (sc[1] | 0) + ',' + (sc[2] | 0) + ',' + twinkle.toFixed(3) + ')';
+      var sr = sp.size * (0.85 + 0.25 * Math.sin(t * sp.twinkleSpd + sp.ph));
+      if (sp.star) {
+        var kin = sr * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(px, py - sr);
+        ctx.bezierCurveTo(px, py - kin, px + kin, py, px + sr, py);
+        ctx.bezierCurveTo(px + kin, py, px, py + kin, px, py + sr);
+        ctx.bezierCurveTo(px, py + kin, px - kin, py, px - sr, py);
+        ctx.bezierCurveTo(px - kin, py, px, py - kin, px, py - sr);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(px, py, sr * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function startWallpaperLoop() {
+    if (!wpState.canvas || wpState.rafId || !wpState.active || document.visibilityState === 'hidden') return;
+    if (prefersReducedMotion()) {
+      drawWallpaperFrame(0.016);
+      return;
+    }
+    wpState.lastTime = 0;
+    function frame(now) {
+      if (!wpState.active || document.visibilityState === 'hidden') {
+        wpState.rafId = null;
+        return;
+      }
+      var dt = wpState.lastTime ? Math.min((now - wpState.lastTime) / 1000, 0.05) : 0.016;
+      wpState.lastTime = now;
+      drawWallpaperFrame(dt);
+      wpState.rafId = requestAnimationFrame(frame);
+    }
+    wpState.rafId = requestAnimationFrame(frame);
+  }
+
+  function stopWallpaperLoop() {
+    if (wpState.rafId) {
+      cancelAnimationFrame(wpState.rafId);
+      wpState.rafId = null;
+    }
+  }
+
+  function syncWallpaperTheme(theme) {
+    var dark = theme.mode === 'dark';
+    wpState.dark = dark;
+    if (theme.preset === 'google') {
+      wpState.targetColors = dark
+        ? [[102, 157, 246], [242, 139, 130], [253, 214, 99], [129, 201, 149]]
+        : [[66, 133, 244], [234, 67, 53], [251, 188, 5], [52, 168, 83]];
+    } else {
+      var h = typeof theme.h === 'number' ? theme.h : 206;
+      wpState.targetColors = dark
+        ? [hslToRgb(h, 88, 66), hslToRgb(h - 26, 82, 64), hslToRgb(h + 36, 82, 65), hslToRgb(h + 72, 76, 62)]
+        : [hslToRgb(h, 88, 60), hslToRgb(h - 26, 82, 62), hslToRgb(h + 36, 80, 62), hslToRgb(h + 72, 74, 56)];
+    }
+
+    var shouldRun = theme.dynamicBg !== false;
+    wpState.active = shouldRun;
+    if (wpState.pauseTimer) {
+      clearTimeout(wpState.pauseTimer);
+      wpState.pauseTimer = null;
+    }
+    if (wpState.canvas) {
+      if (shouldRun) {
+        startWallpaperLoop();
+      } else {
+        wpState.pauseTimer = setTimeout(function () {
+          if (!wpState.active) stopWallpaperLoop();
+        }, 480);
+      }
+    }
+  }
+
+  function pulseWallpaper(kind) {
+    if (!wpState.active || prefersReducedMotion() || !wpState.shapes.length) return;
+    if (kind === 'tab-down') wpState.impY -= 26;
+    else if (kind === 'tab-up') wpState.impY += 26;
+    else if (kind === 'slide-next') wpState.impX -= 28;
+    else if (kind === 'slide-prev') wpState.impX += 28;
+    else if (kind === 'drill-in') wpState.impScale += 1.0;
+    else if (kind === 'drill-out') wpState.impScale -= 0.7;
+    else if (kind === 'theme') wpState.impScale += 1.1;
+
+    // Kick 3–4 shapes into a fresh morph wave so changes feel alive
+    var start = Math.floor(Math.random() * wpState.shapes.length);
+    for (var i = 0; i < 4; i++) {
+      var sh = wpState.shapes[(start + i * 2) % wpState.shapes.length];
+      if (sh && sh.morphT > 0.25) advanceShapeMorph(sh);
+    }
+  }
+
+  function initLiveWallpaper() {
+    var canvas = document.getElementById('googleBgCanvas');
+    if (!canvas || !canvas.getContext) return;
+    wpState.canvas = canvas;
+    wpState.ctx = canvas.getContext('2d');
+    buildWallpaperEntities();
+    resizeWallpaperCanvas();
+
+    var initTheme = loadTheme();
+    syncWallpaperTheme(initTheme);
+    // Snap initial colors immediately (no startup wash)
+    for (var c = 0; c < 4; c++) {
+      wpState.colors[c] = wpState.targetColors[c].slice();
+    }
+    drawWallpaperFrame(0.016);
+    if (wpState.active) startWallpaperLoop();
+
+    window.addEventListener('pointermove', function (e) {
+      if (!wpState.active) return;
+      wpState.pointerX = e.clientX / Math.max(window.innerWidth, 1);
+      wpState.pointerY = e.clientY / Math.max(window.innerHeight, 1);
+    }, { passive: true });
+
+    var wpResizeTimer = null;
+    window.addEventListener('resize', function () {
+      if (wpResizeTimer) clearTimeout(wpResizeTimer);
+      wpResizeTimer = setTimeout(function () {
+        resizeWallpaperCanvas();
+        if (wpState.active && !wpState.rafId) drawWallpaperFrame(0.016);
+      }, 120);
+    }, { passive: true });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') {
+        stopWallpaperLoop();
+      } else if (wpState.active) {
+        startWallpaperLoop();
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initThemeControls();
+    initLiveWallpaper();
     initSidebar();
     initOriginCapture();
     var sidebar = document.getElementById('leftSidebar');
