@@ -24,11 +24,11 @@
   var ANIM_CLEANUP_MS = 520;
   var BEZIER_SMOOTHING = 0.6;
   var BEZIER_SELECTOR = [
-    '.glass-sidebar', '.sidebar-collapse-btn', '.avatar-ring', '.brand-avatar',
+    '.glass-sidebar', '.sidebar-collapse-btn',
     '.status-dot', '.nav-active-pill', '.nav-item', '.theme-widget',
     '.mode-toggle-btn', '.swatch-btn', '.reset-theme-btn', '.mobile-dock-trigger',
     '.glass-card', '.glass-inset', '.glass-pill', '.glass-chip', '.glass-btn',
-    '.hero-avatar-wrap', '.hero-avatar', '.stat-tile', '.project-icon-badge',
+    '.stat-tile', '.project-icon-badge',
     '.social-icon', '.social-arrow', '.risk-icon', '.risk-list li',
     '.risk-list code', '.block-text code', '.article-body :not(pre) > code', '.callout-glass',
     '.code-block-wrap', '.copy-code-btn', '.capsule-stage', '.live-capsule-pill',
@@ -461,7 +461,7 @@
     var r = parseRadiusPx(cs.borderTopLeftRadius, w, h);
     if (r <= 0.25) return;
 
-    var useBeforeClip = el.classList.contains('avatar-ring') || el.classList.contains('swatch-btn');
+    var useBeforeClip = el.classList.contains('swatch-btn');
     var isReplaced = el.tagName === 'IMG' || el.tagName === 'INPUT';
     var rawBw = parseFloat(cs.borderTopWidth) || 0;
     var bStyle = cs.borderTopStyle;
@@ -1276,6 +1276,7 @@
     elapsed: 0,
     active: true,
     dark: false,
+    isRainbow: false,
     colors: [[66, 165, 245], [56, 189, 248], [129, 140, 248], [45, 212, 191]],
     targetColors: [[66, 165, 245], [56, 189, 248], [129, 140, 248], [45, 212, 191]],
     pointerX: 0.5,
@@ -1310,6 +1311,23 @@
 
   function quinticSmooth(t) {
     return t * t * t * (t * (t * 6 - 15) + 10);
+  }
+
+  function sampleSmoothPalette(phase) {
+    var cols = wpState.colors;
+    var len = cols.length;
+    var p = ((phase % len) + len) % len;
+    var i0 = Math.floor(p);
+    var i1 = (i0 + 1) % len;
+    var f = p - i0;
+    var u = f * f * (3 - 2 * f);
+    var a = cols[i0];
+    var b = cols[i1];
+    return [
+      a[0] + (b[0] - a[0]) * u,
+      a[1] + (b[1] - a[1]) * u,
+      a[2] + (b[2] - a[2]) * u
+    ];
   }
 
   function buildWallpaperShapeDefs() {
@@ -1466,7 +1484,7 @@
     var t = wpState.elapsed;
 
     // Smooth RGB palette interpolation
-    var lerpK = 1 - Math.exp(-5.0 * Math.max(dt, 0.001));
+    var lerpK = 1 - Math.exp(-3.2 * Math.max(dt, 0.001));
     for (var c = 0; c < 4; c++) {
       for (var ch = 0; ch < 3; ch++) {
         wpState.colors[c][ch] += (wpState.targetColors[c][ch] - wpState.colors[c][ch]) * lerpK;
@@ -1494,12 +1512,16 @@
       var ax = (au.bx + au.ax * Math.sin(t * au.fx + au.ph)) * W + (wpState.smoothPX - 0.5) * 40 + wpState.impX * 0.4;
       var ay = (au.by + au.ay * Math.cos(t * au.fy + au.ph * 1.1)) * H + (wpState.smoothPY - 0.5) * 40 + wpState.impY * 0.4;
       var ar = maxDim * au.r;
-      var col = wpState.colors[au.ci];
+      var auSpeed = wpState.isRainbow ? 0.085 : 0.045;
+      var auPhase = au.ci + t * auSpeed;
+      var col = sampleSmoothPalette(auPhase);
+      var colMid = sampleSmoothPalette(auPhase + 0.45);
       var r = col[0] | 0, g = col[1] | 0, b = col[2] | 0;
+      var rm = colMid[0] | 0, gm = colMid[1] | 0, bm = colMid[2] | 0;
       var grad = ctx.createRadialGradient(ax, ay, 0, ax, ay, ar);
       grad.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + auroraAlpha + ')');
-      grad.addColorStop(0.55, 'rgba(' + r + ',' + g + ',' + b + ',' + (auroraAlpha * 0.42) + ')');
-      grad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+      grad.addColorStop(0.55, 'rgba(' + rm + ',' + gm + ',' + bm + ',' + (auroraAlpha * 0.42) + ')');
+      grad.addColorStop(1, 'rgba(' + rm + ',' + gm + ',' + bm + ',0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(ax, ay, ar, 0, Math.PI * 2);
@@ -1543,8 +1565,10 @@
         ];
       }
 
-      var c1 = wpState.colors[(sh.ci + Math.floor(sh.colorTimer / 11)) % 4];
-      var c2 = wpState.colors[(sh.ci + 1 + Math.floor(sh.colorTimer / 11)) % 4];
+      var colorSpeed = wpState.isRainbow ? 0.11 : 0.075;
+      var cp = sh.ci + sh.colorTimer * colorSpeed;
+      var c1 = sampleSmoothPalette(cp);
+      var c2 = sampleSmoothPalette(cp + 0.9);
       var sGrad = ctx.createLinearGradient(sx - radius, sy - radius, sx + radius, sy + radius);
       var alpha = sh.ring ? shapeRingAlpha : shapeFillAlpha;
       sGrad.addColorStop(0, 'rgba(' + (c1[0] | 0) + ',' + (c1[1] | 0) + ',' + (c1[2] | 0) + ',' + alpha + ')');
@@ -1569,7 +1593,7 @@
       var py = (sp.by + sp.ay * Math.cos(t * sp.fy + sp.ph)) * H + (wpState.smoothPY - 0.5) * 28;
       var twinkle = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * sp.twinkleSpd + sp.ph * 2));
       if (isDark) twinkle *= 0.85;
-      var sc = wpState.colors[sp.ci];
+      var sc = sampleSmoothPalette(sp.ci + t * (wpState.isRainbow ? 0.12 : 0.06));
       ctx.fillStyle = 'rgba(' + (sc[0] | 0) + ',' + (sc[1] | 0) + ',' + (sc[2] | 0) + ',' + twinkle.toFixed(3) + ')';
       var sr = sp.size * (0.85 + 0.25 * Math.sin(t * sp.twinkleSpd + sp.ph));
       if (sp.star) {
@@ -1620,6 +1644,7 @@
   function syncWallpaperTheme(theme) {
     var dark = theme.mode === 'dark';
     wpState.dark = dark;
+    wpState.isRainbow = theme.preset === 'google';
     if (theme.preset === 'google') {
       wpState.targetColors = dark
         ? [[102, 157, 246], [242, 139, 130], [253, 214, 99], [129, 201, 149]]
@@ -1657,13 +1682,6 @@
     else if (kind === 'drill-in') wpState.impScale += 1.0;
     else if (kind === 'drill-out') wpState.impScale -= 0.7;
     else if (kind === 'theme') wpState.impScale += 1.1;
-
-    // Kick 3–4 shapes into a fresh morph wave so changes feel alive
-    var start = Math.floor(Math.random() * wpState.shapes.length);
-    for (var i = 0; i < 4; i++) {
-      var sh = wpState.shapes[(start + i * 2) % wpState.shapes.length];
-      if (sh && sh.morphT > 0.25) advanceShapeMorph(sh);
-    }
   }
 
   function initLiveWallpaper() {

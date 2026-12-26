@@ -172,6 +172,11 @@ html[data-accent-mode="google"][data-theme="dark"] {
   100% { background-position: 0% 50%; }
 }
 
+@keyframes googleRingSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
 html[data-accent-mode="google"] .glass-btn-primary {
   color: #ffffff;
   background: linear-gradient(120deg, #1a73e8 0%, #1e8e3e 33%, #e37400 66%, #d93025 100%);
@@ -179,8 +184,6 @@ html[data-accent-mode="google"] .glass-btn-primary {
   animation: googleRainbowFlow 8s ease-in-out infinite;
 }
 
-html[data-accent-mode="google"] .avatar-ring::before,
-html[data-accent-mode="google"] .hero-avatar-wrap,
 html[data-accent-mode="google"] .pulse-badge {
   background: linear-gradient(135deg, #4285f4 0%, #ea4335 33%, #fbbc05 66%, #34a853 100%);
   background-size: 220% 220%;
@@ -740,43 +743,60 @@ html[data-theme="dark"] .glass-btn:hover {
   height: 44px;
   margin-left: 4px;
   flex-shrink: 0;
-  border-radius: 14px;
-  padding: 2px;
+  border-radius: 50%;
+  padding: 4.5px;
+  background: transparent;
 }
 
 .avatar-ring::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--md-primary);
-  border-radius: inherit;
-  z-index: 0;
-}
-
-.avatar-ring.sq-before-clipped::before {
-  clip-path: var(--sq-clip);
+  box-sizing: border-box;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: conic-gradient(
+    from -42deg,
+    #ea4335 0deg 66deg,
+    #4285f4 92deg 166deg,
+    #34a853 192deg 254deg,
+    #fbbc04 280deg 334deg,
+    #ea4335 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: googleRingSpin 14s linear infinite;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .brand-avatar {
   position: relative;
   z-index: 1;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 50%;
   background: var(--md-primary-container);
 }
 
 .status-dot {
   position: absolute;
-  z-index: 2;
-  right: -2px;
-  bottom: -2px;
-  width: 12px;
-  height: 12px;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background: #16a34a;
-  border: 2.5px solid var(--md-surface-container);
+  border: 2px solid var(--md-surface-container);
 }
 
 .brand-meta {
@@ -1493,24 +1513,54 @@ html[data-theme="dark"] .detail-hero {
 
 .hero-avatar-wrap {
   position: relative;
-  width: 112px;
-  height: 112px;
-  padding: 4px;
+  width: 116px;
+  height: 116px;
+  padding: 7.5px;
   flex-shrink: 0;
-  border-radius: 32px;
-  background: var(--md-primary-container);
-  box-shadow: var(--md-shadow-2);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+}
+
+.hero-avatar-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  padding: 3.5px;
+  background: conic-gradient(
+    from -42deg,
+    #ea4335 0deg 66deg,
+    #4285f4 92deg 166deg,
+    #34a853 192deg 254deg,
+    #fbbc04 280deg 334deg,
+    #ea4335 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: googleRingSpin 14s linear infinite;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .hero-avatar {
   position: relative;
   z-index: 2;
+  display: block;
   width: 100%;
   height: 100%;
-  border-radius: 28px;
+  border-radius: 50%;
   object-fit: cover;
   border: none;
   background: var(--md-primary-container);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
 }
 
 .hero-avatar-glow {
@@ -2695,13 +2745,18 @@ html[data-theme="dark"] .glass-input-shell .glass-input {
   }
 
   .hero-avatar-wrap {
-    width: 88px;
-    height: 88px;
-    border-radius: 26px;
+    width: 92px;
+    height: 92px;
+    padding: 6.5px;
+    border-radius: 50%;
+  }
+
+  .hero-avatar-wrap::before {
+    padding: 3px;
   }
 
   .hero-avatar {
-    border-radius: 22px;
+    border-radius: 50%;
   }
 
   .site-identity-bar,
@@ -2914,8 +2969,6 @@ html.theme-transitioning .risk-list li,
 html.theme-transitioning .code-glass,
 html.theme-transitioning .code-block-wrap,
 html.theme-transitioning .glass-input-shell,
-html.theme-transitioning .hero-avatar-wrap,
-html.theme-transitioning .avatar-ring::before,
 html.theme-transitioning svg.sq-border-svg {
   transition:
     background-color 300ms var(--ease-m3),
@@ -3040,5 +3093,10 @@ svg.sq-border-svg {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+
+  .avatar-ring::before,
+  .hero-avatar-wrap::before {
+    animation: none !important;
   }
 }
