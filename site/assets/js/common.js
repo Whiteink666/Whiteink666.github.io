@@ -30,7 +30,7 @@
     '.glass-card', '.glass-inset', '.glass-pill', '.glass-chip', '.glass-btn',
     '.hero-avatar-wrap', '.hero-avatar', '.stat-tile', '.project-icon-badge',
     '.social-icon', '.social-arrow', '.risk-icon', '.risk-list li',
-    '.risk-list code', '.block-text code', '.article-body code', '.callout-glass',
+    '.risk-list code', '.block-text code', '.article-body :not(pre) > code', '.callout-glass',
     '.code-block-wrap', '.copy-code-btn', '.capsule-stage', '.live-capsule-pill',
     '.capsule-dot', '.capsule-expanded-card', '.glass-input-shell', '.pulse-badge',
     '.m3-switch-track'
@@ -381,6 +381,7 @@
       svg.setAttribute('class', 'sq-border-svg');
       svg.setAttribute('aria-hidden', 'true');
       svg.setAttribute('focusable', 'false');
+      svg.setAttribute('preserveAspectRatio', 'none');
       path = document.createElementNS(SVG_NS, 'path');
       path.setAttribute('class', 'sq-border-path');
       path.setAttribute('fill', 'none');
@@ -436,6 +437,9 @@
   function shouldSkipBezier(el) {
     if (!el || el.nodeType !== 1) return true;
     if (el.classList.contains('glass-input')) return true;
+    if (el.tagName === 'CODE' && el.parentElement && el.parentElement.tagName === 'PRE') {
+      return true;
+    }
     if (
       el.classList.contains('code-glass') &&
       el.parentElement &&
@@ -495,14 +499,17 @@
     el.classList.add('sq-clipped');
 
     if (hasBorder) {
-      var strokeW = (Math.max(rawBw, 1.0) * 2.1).toFixed(2);
+      var strokeW = Math.max(rawBw, 1.0) * 1.28;
+      var inset = strokeW / 2 + 0.12;
+      var strokePath = buildCubicBezierRectPath(w, h, r, BEZIER_SMOOTHING, inset);
       el.style.setProperty('--sq-bw-raw', rawBw + 'px');
       el.style.setProperty('--sq-w', fmtNum(w) + 'px');
       el.style.setProperty('--sq-h', fmtNum(h) + 'px');
       var borderEls = ensureBorderSvg(el);
       borderEls.svg.setAttribute('viewBox', '0 0 ' + fmtNum(w) + ' ' + fmtNum(h));
-      borderEls.path.setAttribute('d', clipPath);
-      borderEls.path.setAttribute('stroke-width', strokeW);
+      borderEls.svg.setAttribute('preserveAspectRatio', 'none');
+      borderEls.path.setAttribute('d', strokePath);
+      borderEls.path.setAttribute('stroke-width', strokeW.toFixed(2));
       el.classList.add('sq-has-border');
     } else if (el.classList.contains('sq-has-border')) {
       el.classList.remove('sq-has-border');

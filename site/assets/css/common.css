@@ -464,31 +464,43 @@ html[data-dynamic-bg="off"] .google-bg-stage {
 
 /* 开启动态壁纸时，材质表面呈现轻透磨砂，让极光与变形几何温柔透出 */
 html:not([data-dynamic-bg="off"]) .glass-card {
-  background: color-mix(in srgb, var(--md-surface-container-lowest) 82%, transparent);
-  backdrop-filter: blur(18px) saturate(1.28);
-  -webkit-backdrop-filter: blur(18px) saturate(1.28);
+  --sq-bg: color-mix(in srgb, var(--md-surface-container-lowest) 82%, transparent);
+  --sq-backdrop: blur(18px) saturate(1.28);
+  background: var(--sq-bg);
+  backdrop-filter: var(--sq-backdrop);
+  -webkit-backdrop-filter: var(--sq-backdrop);
 }
 
 html[data-theme="dark"]:not([data-dynamic-bg="off"]) .glass-card {
-  background: color-mix(in srgb, var(--md-surface-container-low) 78%, transparent);
+  --sq-bg: color-mix(in srgb, var(--md-surface-container-low) 78%, transparent);
 }
 
 html:not([data-dynamic-bg="off"]) .glass-sidebar {
-  background: color-mix(in srgb, var(--md-surface-container) 82%, transparent);
-  backdrop-filter: blur(20px) saturate(1.28);
-  -webkit-backdrop-filter: blur(20px) saturate(1.28);
+  --sq-bg: color-mix(in srgb, var(--md-surface-container) 82%, transparent);
+  --sq-backdrop: blur(20px) saturate(1.28);
+  background: var(--sq-bg);
+  backdrop-filter: var(--sq-backdrop);
+  -webkit-backdrop-filter: var(--sq-backdrop);
 }
 
 html:not([data-dynamic-bg="off"]) .site-identity-bar,
 html:not([data-dynamic-bg="off"]) .breadcrumb-bar,
 html:not([data-dynamic-bg="off"]) .site-footer {
-  background: color-mix(in srgb, var(--md-surface-container) 80%, transparent);
-  backdrop-filter: blur(16px) saturate(1.22);
-  -webkit-backdrop-filter: blur(16px) saturate(1.22);
+  --sq-bg: color-mix(in srgb, var(--md-surface-container) 80%, transparent);
+  --sq-backdrop: blur(16px) saturate(1.22);
+  background: var(--sq-bg);
+  backdrop-filter: var(--sq-backdrop);
+  -webkit-backdrop-filter: var(--sq-backdrop);
 }
 
 html:not([data-dynamic-bg="off"]) .risk-alert-card {
-  background: color-mix(in srgb, var(--md-warn-surface) 88%, transparent);
+  --sq-bg: color-mix(in srgb, var(--md-warn-surface) 88%, transparent);
+  background: var(--sq-bg);
+}
+
+html:not([data-dynamic-bg="off"]) .social-card:hover {
+  --sq-bg: color-mix(in srgb, var(--md-surface-container) 88%, transparent);
+  background: var(--sq-bg);
 }
 
 html:not([data-dynamic-bg="off"]) .theme-widget {
@@ -505,7 +517,9 @@ html[data-theme="dark"]:not([data-dynamic-bg="off"]) .theme-widget {
 .glass-card {
   position: relative;
   border-radius: var(--radius-xl);
-  background: var(--md-surface-container-lowest);
+  --sq-bg: var(--md-surface-container-lowest);
+  --sq-backdrop: none;
+  background: var(--sq-bg);
   border: 1px solid var(--md-outline-variant);
   box-shadow: var(--md-shadow-1);
   transition:
@@ -517,7 +531,8 @@ html[data-theme="dark"]:not([data-dynamic-bg="off"]) .theme-widget {
 }
 
 html[data-theme="dark"] .glass-card {
-  background: var(--md-surface-container-low);
+  --sq-bg: var(--md-surface-container-low);
+  background: var(--sq-bg);
 }
 
 .glass-compact {
@@ -668,7 +683,8 @@ html[data-theme="dark"] .glass-btn:hover {
   z-index: 40;
   overflow: hidden;
   border-radius: 22px;
-  background: var(--md-surface-container);
+  --sq-bg: var(--md-surface-container);
+  background: var(--sq-bg);
   border: 1px solid var(--md-outline-variant);
   box-shadow: var(--md-shadow-1);
   transition:
@@ -988,7 +1004,7 @@ html[data-theme="dark"] .theme-widget {
   display: flex;
   flex-direction: column;
   gap: 11px;
-  padding: 11px 4px 3px;
+  padding: 11px 7px 3px;
   transition: padding-top 280ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
@@ -1064,8 +1080,8 @@ html[data-theme="dark"] .mode-toggle-btn .icon-moon {
 
 .swatch-btn {
   position: relative;
-  width: 25px;
-  height: 25px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   margin: 0;
   flex-shrink: 0;
@@ -1285,11 +1301,11 @@ html[data-accent-mode="google"] .m3-switch.is-on .m3-switch-thumb {
 .mobile-dock-trigger {
   display: none;
   position: fixed;
-  top: 16px;
+  top: 15px;
   left: 16px;
   z-index: 35;
-  height: 42px;
-  padding: 0 14px;
+  height: 38px;
+  padding: 0 12px;
   border-radius: 14px;
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
@@ -1388,7 +1404,8 @@ html[data-accent-mode="google"] .m3-switch.is-on .m3-switch-thumb {
   padding: 12px 22px;
   border-radius: 18px;
   border: 1px solid var(--md-outline-variant);
-  background: var(--md-surface-container);
+  --sq-bg: var(--md-surface-container);
+  background: var(--sq-bg);
   box-shadow: none;
 }
 
@@ -1511,7 +1528,7 @@ html[data-theme="dark"] .detail-hero {
 
 .hero-title {
   margin: 0;
-  font-size: clamp(1.7rem, 2.8vw, 2.35rem);
+  font-size: clamp(1.5rem, 2.3vw, 2.15rem);
   font-weight: 800;
   line-height: 1.18;
   letter-spacing: -0.025em;
@@ -1581,9 +1598,15 @@ html[data-theme="dark"] .detail-hero {
 }
 
 .stat-sub {
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   line-height: 1.4;
   color: var(--md-on-surface-variant);
+}
+
+@media (min-width: 420px) {
+  .hero-stats-grid .stat-sub {
+    white-space: nowrap;
+  }
 }
 
 /* 通用区块头 */
@@ -1740,7 +1763,8 @@ html[data-theme="dark"] .detail-hero {
 }
 
 .social-card:hover {
-  background: var(--md-surface-container);
+  --sq-bg: var(--md-surface-container);
+  background: var(--sq-bg);
   border-color: var(--md-primary);
   box-shadow: var(--md-shadow-2);
   transform: translateY(-2px);
@@ -1872,7 +1896,8 @@ html[data-theme="dark"] .detail-hero {
 /* M3 刷机风险提示醒目容器 */
 .risk-alert-card {
   padding: 24px 26px;
-  background: var(--md-warn-surface);
+  --sq-bg: var(--md-warn-surface);
+  background: var(--sq-bg);
   border: 1.5px solid var(--md-warn-outline);
   display: flex;
   flex-direction: column;
@@ -2109,7 +2134,7 @@ html[data-theme="dark"] .risk-list code {
   margin: 0;
 }
 
-.article-body code {
+.article-body :not(pre) > code {
   display: inline-block;
   line-height: 1.45;
   padding: 2px 7px;
@@ -2134,6 +2159,8 @@ html[data-theme="dark"] .risk-list code {
 
 .code-block-wrap {
   position: relative;
+  max-width: 100%;
+  min-width: 0;
   margin: 4px 0 0;
   border-radius: var(--radius-md);
   background: var(--md-surface-container);
@@ -2141,10 +2168,24 @@ html[data-theme="dark"] .risk-list code {
 }
 
 .code-block-wrap .code-glass {
+  max-width: 100%;
   margin: 0;
+  padding: 16px 72px 16px 16px;
+  overflow-x: auto;
   border: none;
   border-radius: 0;
   background: transparent;
+}
+
+.code-block-wrap .code-glass code {
+  display: block;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  border-radius: 0;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: pre;
 }
 
 .copy-code-btn {
@@ -2304,6 +2345,8 @@ html[data-theme="dark"] .risk-list code {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
   font-size: 0.76rem;
   color: rgba(255, 255, 255, 0.68);
 }
@@ -2414,7 +2457,8 @@ html[data-theme="dark"] .glass-input-shell .glass-input {
   gap: 10px;
   border-radius: 18px;
   border: 1px solid var(--md-outline-variant);
-  background: var(--md-surface-container);
+  --sq-bg: var(--md-surface-container);
+  background: var(--sq-bg);
   box-shadow: none;
 }
 
@@ -2585,8 +2629,12 @@ html[data-theme="dark"] .glass-input-shell .glass-input {
     width: min(296px, calc(100vw - 28px));
     border-radius: 24px;
     border: 1px solid var(--md-outline-variant);
-    transform: translateX(calc(-100% - 24px));
-    transition: transform 280ms cubic-bezier(0.2, 0.9, 0.2, 1);
+    transform: translate3d(calc(-100% - 36px), 0, 0);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 280ms cubic-bezier(0.2, 0.9, 0.2, 1),
+      visibility 0s linear 280ms;
     box-shadow: var(--md-shadow-fab);
   }
 
@@ -2597,7 +2645,12 @@ html[data-theme="dark"] .glass-input-shell .glass-input {
   }
 
   body.mobile-sidebar-open .glass-sidebar {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      transform 280ms cubic-bezier(0.2, 0.9, 0.2, 1),
+      visibility 0s;
   }
 
   body.mobile-sidebar-open {
@@ -2655,8 +2708,8 @@ html[data-theme="dark"] .glass-input-shell .glass-input {
   .breadcrumb-bar {
     width: calc(100% - 16px);
     margin: 8px 8px 0 8px;
-    min-height: 58px;
-    padding: 10px 14px 10px 108px;
+    min-height: 54px;
+    padding: 10px 14px 10px 98px;
     border-radius: 18px;
   }
 
@@ -2699,25 +2752,25 @@ html[data-theme="dark"] .glass-input-shell .glass-input {
   pointer-events: none;
 }
 
-/* 1. 主导航 Tab 切换（垂直 Shared-Axis：纯 GPU translate3d + opacity，无 scale 偏移与叠层跳动） */
+/* 1. 主导航 Tab 切换（Material 3 Shared-Axis 错峰交接，消除半透卡片叠影） */
 .anim-tab-down-exit {
   z-index: 1;
-  animation: m3TabDownExit 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+  animation: m3TabDownExit 150ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
 }
 
 .anim-tab-down-enter {
   z-index: 2;
-  animation: m3TabDownEnter 320ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  animation: m3TabDownEnter 280ms cubic-bezier(0.05, 0.7, 0.1, 1) 70ms both;
 }
 
 .anim-tab-up-exit {
   z-index: 1;
-  animation: m3TabUpExit 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+  animation: m3TabUpExit 150ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
 }
 
 .anim-tab-up-enter {
   z-index: 2;
-  animation: m3TabUpEnter 320ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  animation: m3TabUpEnter 280ms cubic-bezier(0.05, 0.7, 0.1, 1) 70ms both;
 }
 
 @keyframes m3TabDownExit {
@@ -2797,25 +2850,25 @@ html[data-theme="dark"] .glass-input-shell .glass-input {
   }
 }
 
-/* 3. 同类详情页互切（水平 Shared-Axis：下一个从右进，上一个从左回） */
+/* 3. 同类详情页互切（水平 Shared-Axis 错峰交接，消除叠影） */
 .anim-slide-next-exit {
   z-index: 1;
-  animation: m3SlideNextExit 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+  animation: m3SlideNextExit 150ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
 }
 
 .anim-slide-next-enter {
   z-index: 2;
-  animation: m3SlideNextEnter 320ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  animation: m3SlideNextEnter 280ms cubic-bezier(0.05, 0.7, 0.1, 1) 70ms both;
 }
 
 .anim-slide-prev-exit {
   z-index: 1;
-  animation: m3SlidePrevExit 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+  animation: m3SlidePrevExit 150ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
 }
 
 .anim-slide-prev-enter {
   z-index: 2;
-  animation: m3SlidePrevEnter 320ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  animation: m3SlidePrevEnter 280ms cubic-bezier(0.05, 0.7, 0.1, 1) 70ms both;
 }
 
 @keyframes m3SlideNextExit {
@@ -2841,6 +2894,7 @@ html[data-theme="dark"] .glass-input-shell .glass-input {
 /* 全站主题配色/深浅模式平滑过渡（仅在点击预设/切换模式/重置时触发） */
 html.theme-transitioning body,
 html.theme-transitioning .glass-card,
+html.theme-transitioning .glass-card.sq-has-border::before,
 html.theme-transitioning .glass-sidebar,
 html.theme-transitioning .glass-inset,
 html.theme-transitioning .glass-chip,
@@ -2919,12 +2973,34 @@ html.theme-transitioning svg.sq-border-svg {
   overflow: visible !important;
 }
 
+/* 将磨砂 backdrop-filter 与 clip-path 解耦到 ::before，避免 Chromium 合成器裁切 SVG 描边底部/右下角 */
+.glass-card.sq-has-border {
+  isolation: isolate;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  clip-path: none !important;
+  box-shadow: none !important;
+}
+
+.glass-card.sq-has-border::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--sq-bw-raw, 1px) * -1);
+  z-index: -1;
+  pointer-events: none;
+  background: var(--sq-bg, var(--md-surface-container-lowest));
+  backdrop-filter: var(--sq-backdrop, none);
+  -webkit-backdrop-filter: var(--sq-backdrop, none);
+  clip-path: var(--sq-clip);
+  transition: background-color 0.24s var(--ease-m3);
+}
+
 svg.sq-border-svg {
   position: absolute;
-  top: calc(var(--sq-bw-raw, 1px) * -1);
-  left: calc(var(--sq-bw-raw, 1px) * -1);
-  width: var(--sq-w, calc(100% + var(--sq-bw-raw, 1px) * 2)) !important;
-  height: var(--sq-h, calc(100% + var(--sq-bw-raw, 1px) * 2)) !important;
+  inset: calc(var(--sq-bw-raw, 1px) * -1);
+  width: calc(100% + var(--sq-bw-raw, 1px) * 2) !important;
+  height: calc(100% + var(--sq-bw-raw, 1px) * 2) !important;
   max-width: none !important;
   flex: none !important;
   pointer-events: none;
