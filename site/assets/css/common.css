@@ -446,6 +446,8 @@ html[data-theme="dark"] .ambient-orb {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
+  will-change: opacity, transform;
   opacity: 1;
   transform: scale(1);
   transition:
@@ -458,6 +460,8 @@ html[data-theme="dark"] .ambient-orb {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
 }
 
 html[data-dynamic-bg="off"] .google-bg-stage {
@@ -1373,6 +1377,7 @@ html[data-accent-mode="google"] .m3-switch.is-on .m3-switch-thumb {
   display: flex;
   flex-direction: column;
   overflow-x: clip;
+  contain: layout style;
   transition: margin-left 340ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
@@ -2807,143 +2812,136 @@ html[data-theme="dark"] .glass-input-shell .glass-input {
   pointer-events: none;
 }
 
-/* 1. 主导航 Tab 切换（Material 3 Shared-Axis 错峰交接，消除半透卡片叠影） */
+/* 退场快照层关闭实时模糊，避免切换瞬间双层 20+ 卡片叠加 backdrop-filter 抢占 GPU 导致背景掉帧 */
+.stage-exit-frame .glass-card.sq-has-border:not(.site-identity-bar):not(.breadcrumb-bar):not(.site-footer):not(.risk-alert-card)::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--md-surface-container-low);
+}
+
+html:not([data-theme="dark"]) .stage-exit-frame .glass-card.sq-has-border:not(.site-identity-bar):not(.breadcrumb-bar):not(.site-footer):not(.risk-alert-card)::before {
+  background: var(--md-surface-container-lowest);
+}
+
+.stage-exit-frame .site-identity-bar.sq-has-border::before,
+.stage-exit-frame .breadcrumb-bar.sq-has-border::before,
+.stage-exit-frame .site-footer.sq-has-border::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--md-surface-container);
+}
+
+.stage-exit-frame .risk-alert-card.sq-has-border::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--md-warn-surface);
+}
+
+/* 1. 主导航 Tab 切换（iOS 零延迟水平推拉视差，从哪里出来就从哪里回去） */
 .anim-tab-down-exit {
   z-index: 1;
-  animation: m3TabDownExit 150ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+  animation: iosTabPushExit 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .anim-tab-down-enter {
   z-index: 2;
-  animation: m3TabDownEnter 280ms cubic-bezier(0.05, 0.7, 0.1, 1) 70ms both;
+  animation: iosTabPushEnter 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .anim-tab-up-exit {
-  z-index: 1;
-  animation: m3TabUpExit 150ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+  z-index: 2;
+  animation: iosTabPopExit 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .anim-tab-up-enter {
-  z-index: 2;
-  animation: m3TabUpEnter 280ms cubic-bezier(0.05, 0.7, 0.1, 1) 70ms both;
+  z-index: 1;
+  animation: iosTabPopEnter 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
-@keyframes m3TabDownExit {
+@keyframes iosTabPushExit {
   from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to   { opacity: 0; transform: translate3d(0, -20px, 0); }
+  to   { opacity: 0; transform: translate3d(-22%, 0, 0); }
 }
 
-@keyframes m3TabDownEnter {
-  from { opacity: 0; transform: translate3d(0, 20px, 0); }
+@keyframes iosTabPushEnter {
+  from { opacity: 0; transform: translate3d(36%, 0, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-@keyframes m3TabUpExit {
+@keyframes iosTabPopExit {
   from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to   { opacity: 0; transform: translate3d(0, 20px, 0); }
+  to   { opacity: 0; transform: translate3d(36%, 0, 0); }
 }
 
-@keyframes m3TabUpEnter {
-  from { opacity: 0; transform: translate3d(0, -20px, 0); }
+@keyframes iosTabPopEnter {
+  from { opacity: 0; transform: translate3d(-22%, 0, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-/* 2. 卡片进入详情 / 返回列表（溯源展开 & 原路收回到对应卡片位置） */
+/* 2. 卡片进入详情 / 返回列表（经典 iOS UINavigationController 全宽视差 Push & Pop） */
 .anim-drill-in-exit {
   z-index: 1;
   transform-origin: center top;
-  animation: m3DrillBgOut 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+  animation: iosNavPushExit 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .anim-drill-in-enter {
   z-index: 3;
-  transform-origin: var(--origin-x, 50%) var(--origin-y, 35%);
-  animation: m3DrillIn 360ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation: iosNavPushEnter 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .anim-drill-out-exit {
   z-index: 3;
-  transform-origin: var(--origin-x, 50%) var(--origin-y, 35%);
-  animation: m3DrillOut 280ms cubic-bezier(0.3, 0, 0.2, 1) both;
+  animation: iosNavPopExit 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .anim-drill-out-enter {
   z-index: 1;
   transform-origin: center top;
-  animation: m3DrillBgIn 320ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  animation: iosNavPopEnter 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
-@keyframes m3DrillBgOut {
-  from { opacity: 1; transform: scale(1); }
-  to   { opacity: 0; transform: scale(0.985); }
+@keyframes iosNavPushExit {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to   { opacity: 0; transform: translate3d(-26%, 0, 0) scale(0.985); }
 }
 
-@keyframes m3DrillBgIn {
-  from { opacity: 0; transform: scale(0.985); }
-  to   { opacity: 1; transform: scale(1); }
+@keyframes iosNavPushEnter {
+  0%   { opacity: 0.72; transform: translate3d(100%, 0, 0); }
+  35%  { opacity: 1; }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-@keyframes m3DrillIn {
-  from {
-    opacity: 0;
-    transform: translate3d(var(--delta-x, 0px), var(--delta-y, 20px), 0) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+@keyframes iosNavPopExit {
+  0%   { opacity: 1; transform: translate3d(0, 0, 0); }
+  70%  { opacity: 0.85; }
+  100% { opacity: 0; transform: translate3d(100%, 0, 0); }
 }
 
-@keyframes m3DrillOut {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translate3d(var(--delta-x, 0px), var(--delta-y, 20px), 0) scale(0.91);
-  }
+@keyframes iosNavPopEnter {
+  from { opacity: 0.2; transform: translate3d(-26%, 0, 0) scale(0.985); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
-/* 3. 同类详情页互切（水平 Shared-Axis 错峰交接，消除叠影） */
+/* 3. 同类详情页互切（零延迟 iOS 水平推拉视差） */
 .anim-slide-next-exit {
   z-index: 1;
-  animation: m3SlideNextExit 150ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+  animation: iosTabPushExit 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .anim-slide-next-enter {
   z-index: 2;
-  animation: m3SlideNextEnter 280ms cubic-bezier(0.05, 0.7, 0.1, 1) 70ms both;
+  animation: iosTabPushEnter 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .anim-slide-prev-exit {
-  z-index: 1;
-  animation: m3SlidePrevExit 150ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+  z-index: 2;
+  animation: iosTabPopExit 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .anim-slide-prev-enter {
-  z-index: 2;
-  animation: m3SlidePrevEnter 280ms cubic-bezier(0.05, 0.7, 0.1, 1) 70ms both;
-}
-
-@keyframes m3SlideNextExit {
-  from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to   { opacity: 0; transform: translate3d(-28px, 0, 0); }
-}
-
-@keyframes m3SlideNextEnter {
-  from { opacity: 0; transform: translate3d(28px, 0, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes m3SlidePrevExit {
-  from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to   { opacity: 0; transform: translate3d(28px, 0, 0); }
-}
-
-@keyframes m3SlidePrevEnter {
-  from { opacity: 0; transform: translate3d(-28px, 0, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+  z-index: 1;
+  animation: iosTabPopEnter 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 /* 全站主题配色/深浅模式平滑过渡（仅在点击预设/切换模式/重置时触发） */

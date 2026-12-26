@@ -21,7 +21,7 @@
     'notes/fastboot-adb-cheatsheet.html'
   ];
   var DETAIL_PATH_RE = /^(projects|notes)\/[a-z0-9-]+\.html$/;
-  var ANIM_CLEANUP_MS = 520;
+  var ANIM_CLEANUP_MS = 460;
   var BEZIER_SMOOTHING = 0.6;
   var BEZIER_SELECTOR = [
     '.glass-sidebar', '.sidebar-collapse-btn',
@@ -69,6 +69,7 @@
   var bezierBoxCache = new WeakMap();
   var bezierObserver = null;
   var stageBezierEls = [];
+  var stageObserveTimer = null;
   var bezierPulseRaf = null;
   var bezierResizeRaf = null;
 
@@ -450,76 +451,105 @@
     return false;
   }
 
+  function updateBezierBatch(els, boxes) {
+    if (!els || !els.length) return;
+    // Pass 1 (READ-ONLY): collect layout measurements without mutating DOM
+    var tasks = [];
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (shouldSkipBezier(el)) continue;
+      var cs = window.getComputedStyle(el);
+      var dim = getExactBorderBox(el, cs, boxes ? boxes[i] : null);
+      var w = dim.w;
+      var h = dim.h;
+      if (w < 2 || h < 2) continue;
+
+      var r = parseRadiusPx(cs.borderTopLeftRadius, w, h);
+      if (r <= 0.25) continue;
+
+      var useBeforeClip = el.classList.contains('swatch-btn');
+      var isReplaced = el.tagName === 'IMG' || el.tagName === 'INPUT';
+      var rawBw = parseFloat(cs.borderTopWidth) || 0;
+      var bStyle = cs.borderTopStyle;
+      var bColor = cs.borderTopColor;
+      var hasBorder = (
+        !useBeforeClip &&
+        !isReplaced &&
+        rawBw > 0 &&
+        bStyle !== 'none' &&
+        (
+          el.classList.contains('sq-has-border') ||
+          el.classList.contains('glass-pill') ||
+          el.classList.contains('copy-code-btn') ||
+          (bColor !== 'rgba(0, 0, 0, 0)' && bColor !== 'transparent')
+        )
+      );
+
+      var key = (
+        Math.round(w * 20) + '|' +
+        Math.round(h * 20) + '|' +
+        Math.round(r * 20) + '|' +
+        Math.round(rawBw * 20) + '|' + (hasBorder ? 1 : 0)
+      );
+      if (bezierCache.get(el) === key) continue;
+
+      tasks.push({
+        el: el,
+        w: w,
+        h: h,
+        r: r,
+        rawBw: rawBw,
+        useBeforeClip: useBeforeClip,
+        hasBorder: hasBorder,
+        key: key
+      });
+    }
+
+    // Pass 2 (WRITE-ONLY): apply CSS variables, classes, and SVG paths with zero layout reads
+    for (var j = 0; j < tasks.length; j++) {
+      var tk = tasks[j];
+      var node = tk.el;
+      bezierCache.set(node, tk.key);
+
+      var clipPath = buildCubicBezierRectPath(tk.w, tk.h, tk.r, BEZIER_SMOOTHING, 0);
+      node.style.setProperty('--sq-clip', "path('" + clipPath + "')");
+
+      if (tk.useBeforeClip) {
+        node.classList.add('sq-before-clipped');
+        continue;
+      }
+
+      node.classList.add('sq-clipped');
+
+      if (tk.hasBorder) {
+        var strokeW = Math.max(tk.rawBw, 1.0) * 1.28;
+        var inset = strokeW / 2 + 0.12;
+        var strokePath = buildCubicBezierRectPath(tk.w, tk.h, tk.r, BEZIER_SMOOTHING, inset);
+        node.style.setProperty('--sq-bw-raw', tk.rawBw + 'px');
+        node.style.setProperty('--sq-w', fmtNum(tk.w) + 'px');
+        node.style.setProperty('--sq-h', fmtNum(tk.h) + 'px');
+        var borderEls = ensureBorderSvg(node);
+        borderEls.svg.setAttribute('viewBox', '0 0 ' + fmtNum(tk.w) + ' ' + fmtNum(tk.h));
+        borderEls.svg.setAttribute('preserveAspectRatio', 'none');
+        borderEls.path.setAttribute('d', strokePath);
+        borderEls.path.setAttribute('stroke-width', strokeW.toFixed(2));
+        node.classList.add('sq-has-border');
+      } else if (node.classList.contains('sq-has-border')) {
+        node.classList.remove('sq-has-border');
+        removeBorderSvg(node);
+      }
+    }
+  }
+
   function updateBezierElement(el, box) {
-    if (shouldSkipBezier(el)) return;
-    var cs = window.getComputedStyle(el);
-    var dim = getExactBorderBox(el, cs, box);
-    var w = dim.w;
-    var h = dim.h;
-    if (w < 2 || h < 2) return;
-
-    var r = parseRadiusPx(cs.borderTopLeftRadius, w, h);
-    if (r <= 0.25) return;
-
-    var useBeforeClip = el.classList.contains('swatch-btn');
-    var isReplaced = el.tagName === 'IMG' || el.tagName === 'INPUT';
-    var rawBw = parseFloat(cs.borderTopWidth) || 0;
-    var bStyle = cs.borderTopStyle;
-    var bColor = cs.borderTopColor;
-    var hasBorder = (
-      !useBeforeClip &&
-      !isReplaced &&
-      rawBw > 0 &&
-      bStyle !== 'none' &&
-      (
-        el.classList.contains('sq-has-border') ||
-        el.classList.contains('glass-pill') ||
-        el.classList.contains('copy-code-btn') ||
-        (bColor !== 'rgba(0, 0, 0, 0)' && bColor !== 'transparent')
-      )
-    );
-
-    var key = (
-      Math.round(w * 20) + '|' +
-      Math.round(h * 20) + '|' +
-      Math.round(r * 20) + '|' +
-      Math.round(rawBw * 20) + '|' + (hasBorder ? 1 : 0)
-    );
-    if (bezierCache.get(el) === key) return;
-    bezierCache.set(el, key);
-
-    var clipPath = buildCubicBezierRectPath(w, h, r, BEZIER_SMOOTHING, 0);
-    el.style.setProperty('--sq-clip', "path('" + clipPath + "')");
-
-    if (useBeforeClip) {
-      el.classList.add('sq-before-clipped');
-      return;
-    }
-
-    el.classList.add('sq-clipped');
-
-    if (hasBorder) {
-      var strokeW = Math.max(rawBw, 1.0) * 1.28;
-      var inset = strokeW / 2 + 0.12;
-      var strokePath = buildCubicBezierRectPath(w, h, r, BEZIER_SMOOTHING, inset);
-      el.style.setProperty('--sq-bw-raw', rawBw + 'px');
-      el.style.setProperty('--sq-w', fmtNum(w) + 'px');
-      el.style.setProperty('--sq-h', fmtNum(h) + 'px');
-      var borderEls = ensureBorderSvg(el);
-      borderEls.svg.setAttribute('viewBox', '0 0 ' + fmtNum(w) + ' ' + fmtNum(h));
-      borderEls.svg.setAttribute('preserveAspectRatio', 'none');
-      borderEls.path.setAttribute('d', strokePath);
-      borderEls.path.setAttribute('stroke-width', strokeW.toFixed(2));
-      el.classList.add('sq-has-border');
-    } else if (el.classList.contains('sq-has-border')) {
-      el.classList.remove('sq-has-border');
-      removeBorderSvg(el);
-    }
+    updateBezierBatch([el], box ? [box] : null);
   }
 
   function ensureBezierObserver() {
     if (bezierObserver || !window.ResizeObserver) return bezierObserver;
     bezierObserver = new ResizeObserver(function (entries) {
+      var targetEls = [];
+      var targetBoxes = [];
       for (var i = 0; i < entries.length; i++) {
         var entry = entries[i];
         var box = null;
@@ -529,13 +559,19 @@
             box = { w: bbs.inlineSize, h: bbs.blockSize };
           }
         }
-        updateBezierElement(entry.target, box);
+        targetEls.push(entry.target);
+        targetBoxes.push(box);
       }
+      updateBezierBatch(targetEls, targetBoxes);
     });
     return bezierObserver;
   }
 
   function clearStageBezierObserver() {
+    if (stageObserveTimer) {
+      clearTimeout(stageObserveTimer);
+      stageObserveTimer = null;
+    }
     if (bezierObserver && stageBezierEls.length) {
       for (var i = 0; i < stageBezierEls.length; i++) {
         bezierObserver.unobserve(stageBezierEls[i]);
@@ -544,7 +580,7 @@
     stageBezierEls = [];
   }
 
-  function initBezierCorners(scope, isStage) {
+  function initBezierCorners(scope, isStage, deferObserve) {
     var root = scope || document;
     var els = Array.prototype.slice.call(root.querySelectorAll(BEZIER_SELECTOR));
     if (root.matches && root.matches(BEZIER_SELECTOR)) {
@@ -554,23 +590,34 @@
     if (isStage) {
       clearStageBezierObserver();
     }
+    var targets = [];
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (shouldSkipBezier(el)) continue;
       if (!isStage && el.closest && el.closest('#pageStage')) continue;
-      updateBezierElement(el);
-      if (obs) {
-        obs.observe(el);
-        if (isStage) stageBezierEls.push(el);
+      targets.push(el);
+    }
+    updateBezierBatch(targets);
+    if (obs && targets.length) {
+      if (isStage && deferObserve) {
+        stageObserveTimer = setTimeout(function () {
+          stageObserveTimer = null;
+          for (var k = 0; k < targets.length; k++) {
+            obs.observe(targets[k]);
+            stageBezierEls.push(targets[k]);
+          }
+        }, 420);
+      } else {
+        for (var j = 0; j < targets.length; j++) {
+          obs.observe(targets[j]);
+          if (isStage) stageBezierEls.push(targets[j]);
+        }
       }
     }
   }
 
   function refreshAllBezierCorners() {
-    var els = document.querySelectorAll(BEZIER_SELECTOR);
-    for (var i = 0; i < els.length; i++) {
-      updateBezierElement(els[i]);
-    }
+    updateBezierBatch(Array.prototype.slice.call(document.querySelectorAll(BEZIER_SELECTOR)));
   }
 
   function pulseSidebarBezier(durationMs) {
@@ -860,12 +907,12 @@
     }
   }
 
-  function initStageWidgets(stageEl) {
+  function initStageWidgets(stageEl, options) {
     initMaterialRipple(stageEl);
     initNoteFilters(stageEl);
     initCopyButtons(stageEl);
     initCapsuleDemo(stageEl);
-    initBezierCorners(stageEl, stageEl && stageEl.id === 'pageStage');
+    initBezierCorners(stageEl, stageEl && stageEl.id === 'pageStage', Boolean(options && options.deferObserve));
   }
 
   // ==========================================================================
@@ -1222,27 +1269,19 @@
       stageEl.setAttribute('data-current-route', route);
       document.title = data.title;
       currentRoute = route;
-      updateSidebarActive(data.nav, !fromRoute);
-      initStageWidgets(stageEl);
+      if (data.nav !== previewNav) {
+        updateSidebarActive(data.nav, !fromRoute);
+      }
+      initStageWidgets(stageEl, { deferObserve: animate });
 
       if (animate || (options && options.scrollTop !== false)) {
         scrollInstant(targetScrollY);
       }
 
       if (animate) {
-        // 先更新溯源坐标变量，再同帧给退出层与进场层挂上动画类
-        if (transType === 'drill-in') {
-          applyOriginVars(viewport, clickOrigin || findSourceCardRect(exitFrame, route));
-        } else if (transType === 'drill-out') {
-          var backRect = findSourceCardRect(stageEl, fromRoute) || clickOrigin;
-          applyOriginVars(viewport, backRect);
-        }
-
-        void viewport.offsetWidth;
         viewport.classList.add('is-animating');
         if (exitFrame) exitFrame.classList.add('anim-' + transType + '-exit');
         stageEl.classList.add('anim-' + transType + '-enter');
-        pulseWallpaper(transType);
 
         activeAnimEndTarget = stageEl;
         activeAnimEndHandler = function (e) {
@@ -1739,9 +1778,9 @@
       window.addEventListener('hashchange', function () {
         navigateTo(parseHash(), { animate: true, scrollTop: true });
       });
-      // 空闲时预热两个主项目详情页，确保点击展开 0 延迟
+      // 空闲时预热项目与笔记详情页，确保点击展开 0 延迟
       var idleWarm = function () {
-        PROJECTS_ORDER.forEach(prefetchRoute);
+        PROJECTS_ORDER.concat(NOTES_ORDER).forEach(prefetchRoute);
       };
       if (window.requestIdleCallback) {
         window.requestIdleCallback(idleWarm, { timeout: 1500 });
