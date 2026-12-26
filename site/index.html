@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>🐾白墨🐾Whiteink🐾丨白墨(Whiteink)工作室</title>
   <meta name="description" content="🐾白墨🐾Whiteink🐾 — 一个玩机的Furry。白墨(Whiteink)工作室个人技术主页，分享真我GTNeo5 OrangeFox Recovery、安卓实况窗等开源与玩机项目。">
-  <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg?v=20261226-17">
+  <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg?v=20261226-18">
   <script>
     (function () {
       try {
@@ -15,12 +15,12 @@
         if (typeof saved.s === 'number') root.style.setProperty('--accent-s', saved.s + '%');
         if (typeof saved.l === 'number') root.style.setProperty('--accent-l', saved.l + '%');
         if (saved.mode === 'dark') root.setAttribute('data-theme', 'dark');
-        if (saved.preset === 'google') root.setAttribute('data-accent-mode', 'google');
+        if (saved.preset !== 'solid') root.setAttribute('data-accent-mode', 'google');
         if (saved.dynamicBg === false) root.setAttribute('data-dynamic-bg', 'off');
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./assets/css/common.css?v=20261226-17">
+  <link rel="stylesheet" href="./assets/css/common.css?v=20261226-18">
 </head>
 <body>
   <!-- Material You 色调环境装饰层 + 可开关 Google 实时变形动态壁纸 -->
@@ -146,17 +146,17 @@
           <div class="theme-body-shell">
             <div class="theme-body-inner">
               <div class="swatch-row" role="group" aria-label="预设配色">
-                <button class="swatch-btn" type="button" data-h="206" data-s="88" data-l="52" title="淡蓝（默认）" style="--sw: hsl(206 88% 58%);"></button>
+                <button class="swatch-btn" type="button" data-h="206" data-s="88" data-l="52" title="淡蓝" style="--sw: hsl(206 88% 58%);"></button>
                 <button class="swatch-btn" type="button" data-h="188" data-s="82" data-l="50" title="冰川青" style="--sw: hsl(188 82% 52%);"></button>
                 <button class="swatch-btn" type="button" data-h="248" data-s="80" data-l="60" title="晴空紫" style="--sw: hsl(248 80% 62%);"></button>
                 <button class="swatch-btn" type="button" data-h="338" data-s="82" data-l="60" title="樱花粉" style="--sw: hsl(338 82% 62%);"></button>
                 <button class="swatch-btn" type="button" data-h="156" data-s="70" data-l="48" title="薄荷绿" style="--sw: hsl(156 70% 50%);"></button>
                 <button class="swatch-btn" type="button" data-h="28" data-s="88" data-l="54" title="琥珀橙" style="--sw: hsl(28 88% 56%);"></button>
-                <button class="swatch-btn swatch-google" type="button" data-preset="google" data-h="217" data-s="89" data-l="61" title="谷歌彩虹" aria-label="谷歌经典彩虹色"></button>
+                <button class="swatch-btn swatch-google is-active" type="button" data-preset="google" data-h="217" data-s="89" data-l="61" title="谷歌彩虹（默认）" aria-label="谷歌经典彩虹色"></button>
               </div>
               <label class="hue-slider-wrap">
                 <span class="sr-only">自定义色相</span>
-                <input class="hue-slider" id="accentHueSlider" type="range" min="0" max="360" value="206" aria-label="自由调节主色调色相">
+                <input class="hue-slider" id="accentHueSlider" type="range" min="0" max="360" value="217" aria-label="自由调节主色调色相">
               </label>
               <div class="bg-toggle-row">
                 <span class="bg-toggle-label">
@@ -170,8 +170,8 @@
                 </button>
               </div>
               <div class="theme-widget-foot">
-                <span class="hue-readout" id="hueReadout">淡蓝 · 206°</span>
-                <button class="reset-theme-btn" type="button" id="resetThemeBtn">恢复淡蓝</button>
+                <span class="hue-readout" id="hueReadout">谷歌彩虹 · 4色</span>
+                <button class="reset-theme-btn" type="button" id="resetThemeBtn">恢复彩虹</button>
               </div>
             </div>
           </div>
@@ -707,7 +707,7 @@
           本站采用 <strong>Google Android Material 3（Material You）</strong> 设计语言，并将 4 个主页面合并到同一个 <code>index.html</code> 单页壳中；左侧导航栏常驻不刷新，右侧内容与项目/笔记详情页均动态拉取并自带统一过渡动画。
         </p>
         <p class="block-text">
-          站点默认采用清透的<strong>淡蓝色</strong>种子主色，你可以在左侧栏的「动态取色」面板中像 Pixel 换壁纸一样自由拖动色相滑块、切换预设色或深浅主题，整站颜色会自动联动并同步到所有页面。
+          站点默认采用经典的<strong>谷歌彩虹</strong>配色，你可以在左侧栏的「动态取色」面板中像 Pixel 换壁纸一样自由拖动色相滑块、切换预设色或深浅主题，整站颜色会自动联动并同步到所有页面。
         </p>
       </div>
     </section>
@@ -784,6 +784,6 @@
     </footer>
   </template>
 
-  <script src="./assets/js/common.js?v=20261226-17"></script>
+  <script src="./assets/js/common.js?v=20261226-18"></script>
 </body>
 </html>

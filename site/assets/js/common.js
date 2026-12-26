@@ -9,7 +9,7 @@
   'use strict';
 
   var STORAGE_KEY = 'whiteink_theme';
-  var DEFAULT_THEME = { h: 206, s: 88, l: 52, mode: 'light', preset: 'solid', dynamicBg: true };
+  var DEFAULT_THEME = { h: 217, s: 89, l: 61, mode: 'light', preset: 'google', dynamicBg: true };
   var BUILTIN_VIEWS = { home: 0, projects: 1, notes: 2, about: 3 };
   var PROJECTS_ORDER = [
     'projects/gt-neo5-rec.html',
@@ -94,7 +94,7 @@
         s: typeof parsed.s === 'number' ? parsed.s : DEFAULT_THEME.s,
         l: typeof parsed.l === 'number' ? parsed.l : DEFAULT_THEME.l,
         mode: parsed.mode === 'dark' ? 'dark' : 'light',
-        preset: parsed.preset === 'google' ? 'google' : 'solid',
+        preset: parsed.preset === 'solid' ? 'solid' : 'google',
         dynamicBg: parsed.dynamicBg !== false
       };
     } catch (e) {
@@ -1315,9 +1315,9 @@
     elapsed: 0,
     active: true,
     dark: false,
-    isRainbow: false,
-    colors: [[66, 165, 245], [56, 189, 248], [129, 140, 248], [45, 212, 191]],
-    targetColors: [[66, 165, 245], [56, 189, 248], [129, 140, 248], [45, 212, 191]],
+    isRainbow: true,
+    colors: [[66, 133, 244], [234, 67, 53], [251, 188, 5], [52, 168, 83]],
+    targetColors: [[66, 133, 244], [234, 67, 53], [251, 188, 5], [52, 168, 83]],
     pointerX: 0.5,
     pointerY: 0.5,
     smoothPX: 0.5,
