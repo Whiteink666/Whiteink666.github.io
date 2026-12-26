@@ -361,20 +361,49 @@
     );
   }
 
-  function buildBorderMaskUrl(w, h, strokePath, strokeWidth) {
-    var sw = strokeWidth.toFixed(2);
-    var W = fmtNum(w);
-    var H = fmtNum(h);
-    var svg =
-      '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H +
-      '" viewBox="0 0 ' + W + ' ' + H + '"><path d="' + strokePath +
-      '" fill="none" stroke="#fff" stroke-width="' + sw + '"/></svg>';
-    var encoded = svg
-      .replace(/</g, '%3C')
-      .replace(/>/g, '%3E')
-      .replace(/#/g, '%23')
-      .replace(/"/g, '%27');
-    return 'url("data:image/svg+xml,' + encoded + '")';
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function findDirectBorderSvg(el) {
+    var kids = el.children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].classList && kids[i].classList.contains('sq-border-svg')) {
+        return kids[i];
+      }
+    }
+    return null;
+  }
+
+  function ensureBorderSvg(el) {
+    var svg = findDirectBorderSvg(el);
+    var path = svg ? svg.querySelector('.sq-border-path') : null;
+    if (!svg) {
+      svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('class', 'sq-border-svg');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+      path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('class', 'sq-border-path');
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('shape-rendering', 'geometricPrecision');
+      svg.appendChild(path);
+      el.appendChild(svg);
+    } else if (!path) {
+      path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('class', 'sq-border-path');
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('shape-rendering', 'geometricPrecision');
+      svg.appendChild(path);
+    }
+    return { svg: svg, path: path };
+  }
+
+  function removeBorderSvg(el) {
+    var svg = findDirectBorderSvg(el);
+    if (svg && svg.parentNode) {
+      svg.parentNode.removeChild(svg);
+    }
   }
 
   function getExactBorderBox(el, cs, box) {
@@ -466,16 +495,18 @@
     el.classList.add('sq-clipped');
 
     if (hasBorder) {
-      var strokeW = Math.max(rawBw, 1.05);
-      var inset = strokeW / 2 + 0.35;
-      var strokePath = buildCubicBezierRectPath(w, h, r, BEZIER_SMOOTHING, inset);
+      var strokeW = (Math.max(rawBw, 1.0) * 2.1).toFixed(2);
       el.style.setProperty('--sq-bw-raw', rawBw + 'px');
       el.style.setProperty('--sq-w', fmtNum(w) + 'px');
       el.style.setProperty('--sq-h', fmtNum(h) + 'px');
-      el.style.setProperty('--sq-border-mask', buildBorderMaskUrl(w, h, strokePath, strokeW));
+      var borderEls = ensureBorderSvg(el);
+      borderEls.svg.setAttribute('viewBox', '0 0 ' + fmtNum(w) + ' ' + fmtNum(h));
+      borderEls.path.setAttribute('d', clipPath);
+      borderEls.path.setAttribute('stroke-width', strokeW);
       el.classList.add('sq-has-border');
     } else if (el.classList.contains('sq-has-border')) {
       el.classList.remove('sq-has-border');
+      removeBorderSvg(el);
     }
   }
 
@@ -549,6 +580,7 @@
     var endTime = (window.performance ? performance.now() : Date.now()) + (durationMs || 380);
     function tick(now) {
       for (var i = 0; i < targets.length; i++) {
+        bezierBoxCache.delete(targets[i]);
         updateBezierElement(targets[i]);
       }
       if ((now || Date.now()) < endTime) {
@@ -556,6 +588,7 @@
       } else {
         bezierPulseRaf = null;
         for (var j = 0; j < targets.length; j++) {
+          bezierBoxCache.delete(targets[j]);
           updateBezierElement(targets[j]);
         }
       }
@@ -753,11 +786,17 @@
         if (!codeEl) return;
         var text = codeEl.textContent || '';
 
+        function setCopyBtnLabel(btnEl, labelText) {
+          var borderSvg = findDirectBorderSvg(btnEl);
+          btnEl.textContent = labelText;
+          if (borderSvg) btnEl.appendChild(borderSvg);
+        }
+
         function markCopied() {
-          btn.textContent = '已复制 ✓';
+          setCopyBtnLabel(btn, '已复制 ✓');
           btn.classList.add('is-copied');
           setTimeout(function () {
-            btn.textContent = '复制';
+            setCopyBtnLabel(btn, '复制');
             btn.classList.remove('is-copied');
           }, 1600);
         }

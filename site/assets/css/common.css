@@ -2862,7 +2862,7 @@ html.theme-transitioning .code-block-wrap,
 html.theme-transitioning .glass-input-shell,
 html.theme-transitioning .hero-avatar-wrap,
 html.theme-transitioning .avatar-ring::before,
-html.theme-transitioning .sq-has-border::after {
+html.theme-transitioning svg.sq-border-svg {
   transition:
     background-color 300ms var(--ease-m3),
     color 260ms var(--ease-m3),
@@ -2919,23 +2919,19 @@ html.theme-transitioning .sq-has-border::after {
   overflow: visible !important;
 }
 
-.sq-has-border::after {
-  content: "";
+svg.sq-border-svg {
   position: absolute;
   top: calc(var(--sq-bw-raw, 1px) * -1);
   left: calc(var(--sq-bw-raw, 1px) * -1);
-  width: var(--sq-w, calc(100% + var(--sq-bw-raw, 1px) * 2));
-  height: var(--sq-h, calc(100% + var(--sq-bw-raw, 1px) * 2));
+  width: var(--sq-w, calc(100% + var(--sq-bw-raw, 1px) * 2)) !important;
+  height: var(--sq-h, calc(100% + var(--sq-bw-raw, 1px) * 2)) !important;
+  max-width: none !important;
+  flex: none !important;
   pointer-events: none;
   z-index: 6;
-  background-color: var(--sq-border-color, var(--md-outline-variant));
-  -webkit-mask-image: var(--sq-border-mask);
-  mask-image: var(--sq-border-mask);
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  transition: background-color 0.22s var(--ease-m3);
+  overflow: visible;
+  color: var(--sq-border-color, var(--md-outline-variant));
+  transition: color 0.22s var(--ease-m3);
 }
 
 .project-card:hover,
