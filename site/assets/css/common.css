@@ -1451,6 +1451,14 @@ html[data-accent-mode="google"] .m3-switch.is-on .m3-switch-thumb {
   flex-shrink: 0;
 }
 
+.site-logo-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: block;
+}
+
 .site-identity-chips {
   display: flex;
   flex-wrap: wrap;
@@ -2778,6 +2786,11 @@ html[data-theme="dark"] .glass-input-shell .glass-input {
     margin: auto 8px 8px 8px;
     padding: 14px 16px;
     border-radius: 18px;
+  }
+
+  .site-logo-img {
+    width: 24px;
+    height: 24px;
   }
 }
 

@@ -1,10 +1,72 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <path d="M 60.40 6.00 L 67.60 6.00 C 89.69 6.00 96.16 6.00 103.44 9.71 C 109.83 12.97 115.03 18.17 118.29 24.56 C 122.00 31.84 122.00 38.31 122.00 60.40 L 122.00 67.60 C 122.00 89.69 122.00 96.16 118.29 103.44 C 115.03 109.83 109.83 115.03 103.44 118.29 C 96.16 122.00 89.69 122.00 67.60 122.00 L 60.40 122.00 C 38.31 122.00 31.84 122.00 24.56 118.29 C 18.17 115.03 12.97 109.83 9.71 103.44 C 6.00 96.16 6.00 89.69 6.00 67.60 L 6.00 60.40 C 6.00 38.31 6.00 31.84 9.71 24.56 C 12.97 18.17 18.17 12.97 24.56 9.71 C 31.84 6.00 38.31 6.00 60.40 6.00 Z" fill="#d3eaff" />
-  <g fill="#1b74d8">
-    <ellipse cx="40" cy="46" rx="9" ry="12" transform="rotate(-18 40 46)" />
-    <ellipse cx="56" cy="36" rx="8.5" ry="12" transform="rotate(-6 56 36)" />
-    <ellipse cx="73" cy="36" rx="8.5" ry="12" transform="rotate(6 73 36)" />
-    <ellipse cx="89" cy="46" rx="9" ry="12" transform="rotate(18 89 46)" />
-    <path d="M64 54c-14 0-25 11-25 23 0 9 7 15 16 15 4 0 7-1.4 9-1.4s5 1.4 9 1.4c9 0 16-6 16-15 0-12-11-23-25-23z" />
+  <defs>
+    <style>
+      @keyframes ringSpin {
+        from { transform: rotate(-42deg); }
+        to { transform: rotate(318deg); }
+      }
+      .rainbow-ring {
+        transform-origin: 64px 64px;
+        animation: ringSpin 14s linear infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rainbow-ring {
+          animation: none;
+          transform: rotate(-42deg);
+        }
+      }
+    </style>
+    <linearGradient id="ring-q1" gradientUnits="userSpaceOnUse" x1="64" y1="8.5" x2="119.5" y2="64">
+      <stop offset="0%" stop-color="#ea4335"/>
+      <stop offset="28%" stop-color="#ea4335"/>
+      <stop offset="82%" stop-color="#4285f4"/>
+      <stop offset="100%" stop-color="#4285f4"/>
+    </linearGradient>
+    <linearGradient id="ring-q2" gradientUnits="userSpaceOnUse" x1="119.5" y1="64" x2="64" y2="119.5">
+      <stop offset="0%" stop-color="#4285f4"/>
+      <stop offset="28%" stop-color="#4285f4"/>
+      <stop offset="82%" stop-color="#34a853"/>
+      <stop offset="100%" stop-color="#34a853"/>
+    </linearGradient>
+    <linearGradient id="ring-q3" gradientUnits="userSpaceOnUse" x1="64" y1="119.5" x2="8.5" y2="64">
+      <stop offset="0%" stop-color="#34a853"/>
+      <stop offset="28%" stop-color="#34a853"/>
+      <stop offset="82%" stop-color="#fbbc04"/>
+      <stop offset="100%" stop-color="#fbbc04"/>
+    </linearGradient>
+    <linearGradient id="ring-q4" gradientUnits="userSpaceOnUse" x1="8.5" y1="64" x2="64" y2="8.5">
+      <stop offset="0%" stop-color="#fbbc04"/>
+      <stop offset="28%" stop-color="#fbbc04"/>
+      <stop offset="82%" stop-color="#ea4335"/>
+      <stop offset="100%" stop-color="#ea4335"/>
+    </linearGradient>
+    <linearGradient id="b-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e8f0fe"/>
+    </linearGradient>
+    <linearGradient id="b-ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#273248"/>
+    </linearGradient>
+    <linearGradient id="b-drop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4285f4"/>
+      <stop offset="48%" stop-color="#34a853"/>
+      <stop offset="100%" stop-color="#fbbc04"/>
+    </linearGradient>
+  </defs>
+  <!-- Slowly spinning classic Google 4-color continuous rainbow ring (pure cubic Bezier) -->
+  <g class="rainbow-ring" fill="none" stroke-width="8.5" stroke-linecap="round">
+    <path d="M 64 8.5 C 94.65 8.5 119.5 33.35 119.5 64" stroke="url(#ring-q1)"/>
+    <path d="M 119.5 64 C 119.5 94.65 94.65 119.5 64 119.5" stroke="url(#ring-q2)"/>
+    <path d="M 64 119.5 C 33.35 119.5 8.5 94.65 8.5 64" stroke="url(#ring-q3)"/>
+    <path d="M 8.5 64 C 8.5 33.35 33.35 8.5 64 8.5" stroke="url(#ring-q4)"/>
+  </g>
+  <!-- Circular white badge with clean breathing gap -->
+  <path d="M 64 18.5 C 89.13 18.5 109.5 38.87 109.5 64 C 109.5 89.13 89.13 109.5 64 109.5 C 38.87 109.5 18.5 89.13 18.5 64 C 18.5 38.87 38.87 18.5 64 18.5 Z" fill="url(#b-bg)" stroke="rgba(15,23,42,0.08)" stroke-width="1"/>
+  <!-- Whiteink fluid W monogram + Google-gradient ink droplet -->
+  <g transform="translate(64 64) scale(0.76) translate(-64 -58)">
+    <path d="M 27 41 C 28.6 34.5 38 33.8 40.6 40.2 L 49.4 69.5 C 50.3 72.5 52.8 72.5 53.7 69.5 L 58.6 54 C 60.2 49 67.8 49 69.4 54 L 74.3 69.5 C 75.2 72.5 77.7 72.5 78.6 69.5 L 87.4 40.2 C 90 33.8 99.4 34.5 101 41 C 101.8 44.2 101 48 99.4 53 L 88.2 87 C 85.8 94.4 76.2 95.8 71.8 89.5 L 65.5 75.2 C 64.9 73.6 63.1 73.6 62.5 75.2 L 56.2 89.5 C 51.8 95.8 42.2 94.4 39.8 87 L 28.6 53 C 27 48 26.2 44.2 27 41 Z" fill="url(#b-ink)"/>
+    <path d="M 64 21 C 67.5 26.5 73.5 31.2 73.5 36.8 C 73.5 42.2 69.2 46.2 64 46.2 C 58.8 46.2 54.5 42.2 54.5 36.8 C 54.5 31.2 60.5 26.5 64 21 Z" fill="url(#b-drop)"/>
+    <path d="M 61.5 33.8 C 60 35.6 59.8 37.8 60.8 39.2 C 61.4 39.9 62.5 39.6 62.6 38.6 C 62.8 36.8 63.2 35.6 64 34.4 C 64.6 33.4 62.6 32.5 61.5 33.8 Z" fill="rgba(255,255,255,0.78)"/>
   </g>
 </svg>
