@@ -9,7 +9,7 @@
   'use strict';
 
   var STORAGE_KEY = 'whiteink_theme';
-  var DEFAULT_THEME = { h: 206, s: 88, l: 52, mode: 'light' };
+  var DEFAULT_THEME = { h: 206, s: 88, l: 52, mode: 'light', preset: 'solid', dynamicBg: true };
   var BUILTIN_VIEWS = { home: 0, projects: 1, notes: 2, about: 3 };
   var PROJECTS_ORDER = [
     'projects/gt-neo5-rec.html',
@@ -32,7 +32,8 @@
     '.social-icon', '.social-arrow', '.risk-icon', '.risk-list li',
     '.risk-list code', '.block-text code', '.article-body code', '.callout-glass',
     '.code-block-wrap', '.copy-code-btn', '.capsule-stage', '.live-capsule-pill',
-    '.capsule-dot', '.capsule-expanded-card', '.glass-input-shell', '.pulse-badge'
+    '.capsule-dot', '.capsule-expanded-card', '.glass-input-shell', '.pulse-badge',
+    '.m3-switch-track'
   ].join(', ');
 
   var ANIM_CLASSES = [
@@ -90,7 +91,9 @@
         h: typeof parsed.h === 'number' ? parsed.h : DEFAULT_THEME.h,
         s: typeof parsed.s === 'number' ? parsed.s : DEFAULT_THEME.s,
         l: typeof parsed.l === 'number' ? parsed.l : DEFAULT_THEME.l,
-        mode: parsed.mode === 'dark' ? 'dark' : 'light'
+        mode: parsed.mode === 'dark' ? 'dark' : 'light',
+        preset: parsed.preset === 'google' ? 'google' : 'solid',
+        dynamicBg: parsed.dynamicBg !== false
       };
     } catch (e) {
       return Object.assign({}, DEFAULT_THEME);
@@ -115,19 +118,45 @@
       root.removeAttribute('data-theme');
     }
 
+    if (theme.preset === 'google') {
+      root.setAttribute('data-accent-mode', 'google');
+    } else {
+      root.removeAttribute('data-accent-mode');
+    }
+
+    if (theme.dynamicBg === false) {
+      root.setAttribute('data-dynamic-bg', 'off');
+    } else {
+      root.removeAttribute('data-dynamic-bg');
+    }
+
     var slider = document.getElementById('accentHueSlider');
     if (slider) slider.value = String(theme.h);
 
     var readout = document.getElementById('hueReadout');
     if (readout) {
-      var label = PRESET_NAMES[theme.h] || '自定义';
-      readout.textContent = label + ' · ' + theme.h + '°';
+      if (theme.preset === 'google') {
+        readout.textContent = '谷歌彩虹 · 4色';
+      } else {
+        var label = PRESET_NAMES[theme.h] || '自定义';
+        readout.textContent = label + ' · ' + theme.h + '°';
+      }
     }
 
     document.querySelectorAll('.swatch-btn').forEach(function (btn) {
-      var h = Number(btn.getAttribute('data-h'));
-      btn.classList.toggle('is-active', h === theme.h);
+      var isGoogleBtn = btn.getAttribute('data-preset') === 'google';
+      var isActive = theme.preset === 'google'
+        ? isGoogleBtn
+        : (!isGoogleBtn && Number(btn.getAttribute('data-h')) === theme.h);
+      btn.classList.toggle('is-active', isActive);
     });
+
+    var bgToggle = document.getElementById('dynamicBgToggle');
+    if (bgToggle) {
+      var bgOn = theme.dynamicBg !== false;
+      bgToggle.classList.toggle('is-on', bgOn);
+      bgToggle.setAttribute('aria-checked', bgOn ? 'true' : 'false');
+    }
   }
 
   function triggerThemeTransition() {
@@ -148,6 +177,8 @@
     document.querySelectorAll('.swatch-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         triggerThemeTransition();
+        var isGoogle = btn.getAttribute('data-preset') === 'google';
+        current.preset = isGoogle ? 'google' : 'solid';
         current.h = Number(btn.getAttribute('data-h'));
         current.s = Number(btn.getAttribute('data-s'));
         current.l = Number(btn.getAttribute('data-l'));
@@ -159,6 +190,7 @@
     var slider = document.getElementById('accentHueSlider');
     if (slider) {
       slider.addEventListener('input', function () {
+        current.preset = 'solid';
         current.h = Number(slider.value);
         current.s = 82;
         current.l = 52;
@@ -177,11 +209,21 @@
       });
     }
 
+    var bgToggle = document.getElementById('dynamicBgToggle');
+    if (bgToggle) {
+      bgToggle.addEventListener('click', function () {
+        current.dynamicBg = current.dynamicBg === false;
+        applyTheme(current);
+        saveTheme(current);
+      });
+    }
+
     var resetBtn = document.getElementById('resetThemeBtn');
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
         triggerThemeTransition();
-        current = Object.assign({}, DEFAULT_THEME);
+        var keepBg = current.dynamicBg !== false;
+        current = Object.assign({}, DEFAULT_THEME, { dynamicBg: keepBg });
         applyTheme(current);
         saveTheme(current);
       });
