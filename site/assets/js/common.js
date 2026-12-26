@@ -22,6 +22,18 @@
   ];
   var DETAIL_PATH_RE = /^(projects|notes)\/[a-z0-9-]+\.html$/;
   var ANIM_CLEANUP_MS = 520;
+  var BEZIER_SMOOTHING = 0.6;
+  var BEZIER_SELECTOR = [
+    '.glass-sidebar', '.sidebar-collapse-btn', '.avatar-ring', '.brand-avatar',
+    '.status-dot', '.nav-active-pill', '.nav-item', '.theme-widget',
+    '.mode-toggle-btn', '.swatch-btn', '.reset-theme-btn', '.mobile-dock-trigger',
+    '.glass-card', '.glass-inset', '.glass-pill', '.glass-chip', '.glass-btn',
+    '.hero-avatar-wrap', '.hero-avatar', '.stat-tile', '.project-icon-badge',
+    '.social-icon', '.social-arrow', '.risk-icon', '.risk-list li',
+    '.risk-list code', '.block-text code', '.article-body code', '.callout-glass',
+    '.code-block-wrap', '.copy-code-btn', '.capsule-stage', '.live-capsule-pill',
+    '.capsule-dot', '.capsule-expanded-card', '.glass-input-shell', '.pulse-badge'
+  ].join(', ');
 
   var ANIM_CLASSES = [
     'anim-tab-down-enter', 'anim-tab-down-exit',
@@ -52,6 +64,11 @@
   var activeAnimEndHandler = null;
   var activeAnimEndTarget = null;
   var themeTransitionTimer = null;
+  var bezierCache = new WeakMap();
+  var bezierObserver = null;
+  var stageBezierEls = [];
+  var bezierPulseRaf = null;
+  var bezierResizeRaf = null;
 
   function prefersReducedMotion() {
     return Boolean(
@@ -212,6 +229,249 @@
     }
   }
 
+  // ==========================================================================
+  // 三阶贝塞尔曲线平滑 R 角引擎（G2 连续曲率，纯 C 命令，零 A 圆弧）
+  // ==========================================================================
+  function fmtNum(n) {
+    return n.toFixed(2);
+  }
+
+  function buildCubicBezierRectPath(w, h, radius, smoothing) {
+    var r = Math.max(0, Math.min(radius, w / 2, h / 2));
+    if (r <= 0.25) {
+      return 'M 0 0 H ' + fmtNum(w) + ' V ' + fmtNum(h) + ' H 0 Z';
+    }
+    var maxP = Math.min(w / 2, h / 2);
+    var smooth = typeof smoothing === 'number' ? smoothing : BEZIER_SMOOTHING;
+    var p = Math.min(r * (1 + smooth), maxP);
+    var s = Math.max(0, (p / r) - 1);
+
+    if (s < 0.02) {
+      var k = 0.5522847498 * r;
+      return (
+        'M ' + fmtNum(r) + ' 0 ' +
+        'L ' + fmtNum(w - r) + ' 0 ' +
+        'C ' + fmtNum(w - r + k) + ' 0 ' + fmtNum(w) + ' ' + fmtNum(r - k) + ' ' + fmtNum(w) + ' ' + fmtNum(r) + ' ' +
+        'L ' + fmtNum(w) + ' ' + fmtNum(h - r) + ' ' +
+        'C ' + fmtNum(w) + ' ' + fmtNum(h - r + k) + ' ' + fmtNum(w - r + k) + ' ' + fmtNum(h) + ' ' + fmtNum(w - r) + ' ' + fmtNum(h) + ' ' +
+        'L ' + fmtNum(r) + ' ' + fmtNum(h) + ' ' +
+        'C ' + fmtNum(r - k) + ' ' + fmtNum(h) + ' 0 ' + fmtNum(h - r + k) + ' 0 ' + fmtNum(h - r) + ' ' +
+        'L 0 ' + fmtNum(r) + ' ' +
+        'C 0 ' + fmtNum(r - k) + ' ' + fmtNum(r - k) + ' 0 ' + fmtNum(r) + ' 0 Z'
+      );
+    }
+
+    var angleAlpha = (45 * s) * Math.PI / 180;
+    var angleBeta = (90 * (1 - s)) * Math.PI / 180;
+
+    var uA1 = r * (1 - Math.sin(angleAlpha));
+    var vA1 = r * (1 - Math.cos(angleAlpha));
+    var dTan = r * Math.tan(angleAlpha / 2);
+    var uT = uA1 + dTan * Math.cos(angleAlpha);
+    var bLen = 1.5 * (dTan * dTan) / (r * Math.sin(angleAlpha));
+    var uP1 = Math.min(p, uT + bLen);
+
+    var kArc = (4 / 3) * Math.tan(angleBeta / 4) * r;
+    var uM1 = uA1 - kArc * Math.cos(angleAlpha);
+    var vM1 = vA1 + kArc * Math.sin(angleAlpha);
+    var uM2 = vA1 + kArc * Math.sin(angleAlpha);
+    var vM2 = uA1 - kArc * Math.cos(angleAlpha);
+
+    function corner(mapPt) {
+      var p1 = mapPt(uP1, 0), p2 = mapPt(uT, 0), p3 = mapPt(uA1, vA1);
+      var m1 = mapPt(uM1, vM1), m2 = mapPt(uM2, vM2), a2 = mapPt(vA1, uA1);
+      var q1 = mapPt(0, uT), q2 = mapPt(0, uP1), q3 = mapPt(0, p);
+      return (
+        'C ' + fmtNum(p1[0]) + ' ' + fmtNum(p1[1]) + ' ' + fmtNum(p2[0]) + ' ' + fmtNum(p2[1]) + ' ' + fmtNum(p3[0]) + ' ' + fmtNum(p3[1]) + ' ' +
+        'C ' + fmtNum(m1[0]) + ' ' + fmtNum(m1[1]) + ' ' + fmtNum(m2[0]) + ' ' + fmtNum(m2[1]) + ' ' + fmtNum(a2[0]) + ' ' + fmtNum(a2[1]) + ' ' +
+        'C ' + fmtNum(q1[0]) + ' ' + fmtNum(q1[1]) + ' ' + fmtNum(q2[0]) + ' ' + fmtNum(q2[1]) + ' ' + fmtNum(q3[0]) + ' ' + fmtNum(q3[1])
+      );
+    }
+
+    var tr = corner(function (u, v) { return [w - u, v]; });
+    var br = corner(function (u, v) { return [w - v, h - u]; });
+    var bl = corner(function (u, v) { return [u, h - v]; });
+    var tl = corner(function (u, v) { return [v, u]; });
+
+    return (
+      'M ' + fmtNum(p) + ' 0 ' +
+      'L ' + fmtNum(w - p) + ' 0 ' + tr + ' ' +
+      'L ' + fmtNum(w) + ' ' + fmtNum(h - p) + ' ' + br + ' ' +
+      'L ' + fmtNum(p) + ' ' + fmtNum(h) + ' ' + bl + ' ' +
+      'L 0 ' + fmtNum(p) + ' ' + tl + ' Z'
+    );
+  }
+
+  function buildBorderMaskUrl(w, h, path, bw) {
+    var sw = (bw * 2).toFixed(2);
+    var W = fmtNum(w);
+    var H = fmtNum(h);
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H +
+      '" viewBox="0 0 ' + W + ' ' + H + '"><path d="' + path +
+      '" fill="none" stroke="#fff" stroke-width="' + sw + '"/></svg>';
+    var encoded = svg
+      .replace(/</g, '%3C')
+      .replace(/>/g, '%3E')
+      .replace(/#/g, '%23')
+      .replace(/"/g, '%27');
+    return 'url("data:image/svg+xml,' + encoded + '")';
+  }
+
+  function parseRadiusPx(raw, w, h) {
+    if (!raw || raw === '0px') return 0;
+    var first = raw.split(/\s+/)[0];
+    if (first.indexOf('%') !== -1) {
+      return (parseFloat(first) / 100) * Math.min(w, h);
+    }
+    return parseFloat(first) || 0;
+  }
+
+  function shouldSkipBezier(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (el.classList.contains('glass-input')) return true;
+    if (
+      el.classList.contains('code-glass') &&
+      el.parentElement &&
+      el.parentElement.classList.contains('code-block-wrap')
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  function updateBezierElement(el) {
+    if (shouldSkipBezier(el)) return;
+    var w = el.offsetWidth;
+    var h = el.offsetHeight;
+    if (w < 2 || h < 2) return;
+
+    var cs = window.getComputedStyle(el);
+    var r = parseRadiusPx(cs.borderTopLeftRadius, w, h);
+    if (r <= 0.25) return;
+
+    var useBeforeClip = el.classList.contains('avatar-ring') || el.classList.contains('swatch-btn');
+    var isReplaced = el.tagName === 'IMG' || el.tagName === 'INPUT';
+    var bw = parseFloat(cs.borderTopWidth) || 0;
+    var bStyle = cs.borderTopStyle;
+    var bColor = cs.borderTopColor;
+    var hasBorder = (
+      !useBeforeClip &&
+      !isReplaced &&
+      bw > 0 &&
+      bStyle !== 'none' &&
+      (
+        el.classList.contains('sq-has-border') ||
+        el.classList.contains('glass-pill') ||
+        el.classList.contains('copy-code-btn') ||
+        (bColor !== 'rgba(0, 0, 0, 0)' && bColor !== 'transparent')
+      )
+    );
+
+    var key = (
+      (Math.round(w * 2) / 2) + '|' +
+      (Math.round(h * 2) / 2) + '|' +
+      (Math.round(r * 2) / 2) + '|' +
+      bw + '|' + (hasBorder ? 1 : 0)
+    );
+    if (bezierCache.get(el) === key) return;
+    bezierCache.set(el, key);
+
+    var path = buildCubicBezierRectPath(w, h, r, BEZIER_SMOOTHING);
+    el.style.setProperty('--sq-clip', "path('" + path + "')");
+
+    if (useBeforeClip) {
+      el.classList.add('sq-before-clipped');
+      return;
+    }
+
+    el.classList.add('sq-clipped');
+
+    if (hasBorder) {
+      el.style.setProperty('--sq-bw', bw + 'px');
+      el.style.setProperty('--sq-border-mask', buildBorderMaskUrl(w, h, path, bw));
+      el.classList.add('sq-has-border');
+    } else if (el.classList.contains('sq-has-border')) {
+      el.classList.remove('sq-has-border');
+    }
+  }
+
+  function ensureBezierObserver() {
+    if (bezierObserver || !window.ResizeObserver) return bezierObserver;
+    bezierObserver = new ResizeObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        updateBezierElement(entries[i].target);
+      }
+    });
+    return bezierObserver;
+  }
+
+  function clearStageBezierObserver() {
+    if (bezierObserver && stageBezierEls.length) {
+      for (var i = 0; i < stageBezierEls.length; i++) {
+        bezierObserver.unobserve(stageBezierEls[i]);
+      }
+    }
+    stageBezierEls = [];
+  }
+
+  function initBezierCorners(scope, isStage) {
+    var root = scope || document;
+    var els = Array.prototype.slice.call(root.querySelectorAll(BEZIER_SELECTOR));
+    if (root.matches && root.matches(BEZIER_SELECTOR)) {
+      els.unshift(root);
+    }
+    var obs = ensureBezierObserver();
+    if (isStage) {
+      clearStageBezierObserver();
+    }
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (shouldSkipBezier(el)) continue;
+      if (!isStage && el.closest && el.closest('#pageStage')) continue;
+      updateBezierElement(el);
+      if (obs) {
+        obs.observe(el);
+        if (isStage) stageBezierEls.push(el);
+      }
+    }
+  }
+
+  function refreshAllBezierCorners() {
+    var els = document.querySelectorAll(BEZIER_SELECTOR);
+    for (var i = 0; i < els.length; i++) {
+      updateBezierElement(els[i]);
+    }
+  }
+
+  function pulseSidebarBezier(durationMs) {
+    if (bezierPulseRaf) {
+      cancelAnimationFrame(bezierPulseRaf);
+      bezierPulseRaf = null;
+    }
+    var sidebar = document.getElementById('leftSidebar');
+    if (!sidebar) return;
+    var targets = [sidebar];
+    sidebar.querySelectorAll('.nav-active-pill, .nav-item, .theme-widget').forEach(function (el) {
+      targets.push(el);
+    });
+    var endTime = (window.performance ? performance.now() : Date.now()) + (durationMs || 380);
+    function tick(now) {
+      for (var i = 0; i < targets.length; i++) {
+        updateBezierElement(targets[i]);
+      }
+      if ((now || Date.now()) < endTime) {
+        bezierPulseRaf = requestAnimationFrame(tick);
+      } else {
+        bezierPulseRaf = null;
+        for (var j = 0; j < targets.length; j++) {
+          updateBezierElement(targets[j]);
+        }
+      }
+    }
+    bezierPulseRaf = requestAnimationFrame(tick);
+  }
+
   function setTabletDrawerOpen(open) {
     var scrim = document.getElementById('sidebarScrim');
     var tabletBtn = document.getElementById('tabletExpandBtn');
@@ -220,6 +480,7 @@
       scrim.classList.toggle('is-open', open);
     }
     if (tabletBtn) tabletBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    pulseSidebarBezier(380);
   }
 
   function initSidebar() {
@@ -247,6 +508,7 @@
         if (w >= 1080) {
           var collapsed = document.body.classList.toggle('desktop-sidebar-collapsed');
           tabletBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          pulseSidebarBezier(380);
         } else if (w >= 768) {
           setTabletDrawerOpen(!document.body.classList.contains('tablet-sidebar-expanded'));
         } else {
@@ -283,6 +545,11 @@
         }
       }
       syncSlidingNavPill(true);
+      if (bezierResizeRaf) cancelAnimationFrame(bezierResizeRaf);
+      bezierResizeRaf = requestAnimationFrame(function () {
+        bezierResizeRaf = null;
+        refreshAllBezierCorners();
+      });
     });
   }
 
@@ -461,6 +728,7 @@
     initNoteFilters(stageEl);
     initCopyButtons(stageEl);
     initCapsuleDemo(stageEl);
+    initBezierCorners(stageEl, stageEl && stageEl.id === 'pageStage');
   }
 
   // ==========================================================================
@@ -811,7 +1079,8 @@
         activeExitLayer = exitFrame;
       }
 
-      // 写入新内容并绑定交互
+      // 写入新内容并绑定交互（先取消旧页面 ResizeObserver，避免内存泄漏）
+      clearStageBezierObserver();
       stageEl.innerHTML = data.html;
       stageEl.setAttribute('data-current-route', route);
       document.title = data.title;
@@ -860,6 +1129,7 @@
     initOriginCapture();
     var sidebar = document.getElementById('leftSidebar');
     if (sidebar) initMaterialRipple(sidebar);
+    initBezierCorners(document, false);
 
     if (document.getElementById('pageStage')) {
       navigateTo(parseHash(), { animate: false, scrollTop: false });
