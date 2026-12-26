@@ -66,6 +66,7 @@
   var activeAnimEndTarget = null;
   var themeTransitionTimer = null;
   var bezierCache = new WeakMap();
+  var bezierBoxCache = new WeakMap();
   var bezierObserver = null;
   var stageBezierEls = [];
   var bezierPulseRaf = null;
@@ -284,12 +285,22 @@
     return n.toFixed(2);
   }
 
-  function buildCubicBezierRectPath(w, h, radius, smoothing) {
-    var r = Math.max(0, Math.min(radius, w / 2, h / 2));
-    if (r <= 0.25) {
-      return 'M 0 0 H ' + fmtNum(w) + ' V ' + fmtNum(h) + ' H 0 Z';
+  function buildCubicBezierRectPath(w, h, radius, smoothing, inset) {
+    var ins = inset || 0;
+    var x0 = ins;
+    var y0 = ins;
+    var W = Math.max(0, w - 2 * ins);
+    var H = Math.max(0, h - 2 * ins);
+    if (W <= 0.5 || H <= 0.5) {
+      return 'M ' + fmtNum(x0) + ' ' + fmtNum(y0) + ' Z';
     }
-    var maxP = Math.min(w / 2, h / 2);
+    var x1 = x0 + W;
+    var y1 = y0 + H;
+    var r = Math.max(0, Math.min(radius - ins, W / 2, H / 2));
+    if (r <= 0.25) {
+      return 'M ' + fmtNum(x0) + ' ' + fmtNum(y0) + ' H ' + fmtNum(x1) + ' V ' + fmtNum(y1) + ' H ' + fmtNum(x0) + ' Z';
+    }
+    var maxP = Math.min(W / 2, H / 2);
     var smooth = typeof smoothing === 'number' ? smoothing : BEZIER_SMOOTHING;
     var p = Math.min(r * (1 + smooth), maxP);
     var s = Math.max(0, (p / r) - 1);
@@ -297,15 +308,15 @@
     if (s < 0.02) {
       var k = 0.5522847498 * r;
       return (
-        'M ' + fmtNum(r) + ' 0 ' +
-        'L ' + fmtNum(w - r) + ' 0 ' +
-        'C ' + fmtNum(w - r + k) + ' 0 ' + fmtNum(w) + ' ' + fmtNum(r - k) + ' ' + fmtNum(w) + ' ' + fmtNum(r) + ' ' +
-        'L ' + fmtNum(w) + ' ' + fmtNum(h - r) + ' ' +
-        'C ' + fmtNum(w) + ' ' + fmtNum(h - r + k) + ' ' + fmtNum(w - r + k) + ' ' + fmtNum(h) + ' ' + fmtNum(w - r) + ' ' + fmtNum(h) + ' ' +
-        'L ' + fmtNum(r) + ' ' + fmtNum(h) + ' ' +
-        'C ' + fmtNum(r - k) + ' ' + fmtNum(h) + ' 0 ' + fmtNum(h - r + k) + ' 0 ' + fmtNum(h - r) + ' ' +
-        'L 0 ' + fmtNum(r) + ' ' +
-        'C 0 ' + fmtNum(r - k) + ' ' + fmtNum(r - k) + ' 0 ' + fmtNum(r) + ' 0 Z'
+        'M ' + fmtNum(x0 + r) + ' ' + fmtNum(y0) + ' ' +
+        'L ' + fmtNum(x1 - r) + ' ' + fmtNum(y0) + ' ' +
+        'C ' + fmtNum(x1 - r + k) + ' ' + fmtNum(y0) + ' ' + fmtNum(x1) + ' ' + fmtNum(y0 + r - k) + ' ' + fmtNum(x1) + ' ' + fmtNum(y0 + r) + ' ' +
+        'L ' + fmtNum(x1) + ' ' + fmtNum(y1 - r) + ' ' +
+        'C ' + fmtNum(x1) + ' ' + fmtNum(y1 - r + k) + ' ' + fmtNum(x1 - r + k) + ' ' + fmtNum(y1) + ' ' + fmtNum(x1 - r) + ' ' + fmtNum(y1) + ' ' +
+        'L ' + fmtNum(x0 + r) + ' ' + fmtNum(y1) + ' ' +
+        'C ' + fmtNum(x0 + r - k) + ' ' + fmtNum(y1) + ' ' + fmtNum(x0) + ' ' + fmtNum(y1 - r + k) + ' ' + fmtNum(x0) + ' ' + fmtNum(y1 - r) + ' ' +
+        'L ' + fmtNum(x0) + ' ' + fmtNum(y0 + r) + ' ' +
+        'C ' + fmtNum(x0) + ' ' + fmtNum(y0 + r - k) + ' ' + fmtNum(x0 + r - k) + ' ' + fmtNum(y0) + ' ' + fmtNum(x0 + r) + ' ' + fmtNum(y0) + ' Z'
       );
     }
 
@@ -336,27 +347,27 @@
       );
     }
 
-    var tr = corner(function (u, v) { return [w - u, v]; });
-    var br = corner(function (u, v) { return [w - v, h - u]; });
-    var bl = corner(function (u, v) { return [u, h - v]; });
-    var tl = corner(function (u, v) { return [v, u]; });
+    var tr = corner(function (u, v) { return [x1 - u, y0 + v]; });
+    var br = corner(function (u, v) { return [x1 - v, y1 - u]; });
+    var bl = corner(function (u, v) { return [x0 + u, y1 - v]; });
+    var tl = corner(function (u, v) { return [x0 + v, y0 + u]; });
 
     return (
-      'M ' + fmtNum(p) + ' 0 ' +
-      'L ' + fmtNum(w - p) + ' 0 ' + tr + ' ' +
-      'L ' + fmtNum(w) + ' ' + fmtNum(h - p) + ' ' + br + ' ' +
-      'L ' + fmtNum(p) + ' ' + fmtNum(h) + ' ' + bl + ' ' +
-      'L 0 ' + fmtNum(p) + ' ' + tl + ' Z'
+      'M ' + fmtNum(x0 + p) + ' ' + fmtNum(y0) + ' ' +
+      'L ' + fmtNum(x1 - p) + ' ' + fmtNum(y0) + ' ' + tr + ' ' +
+      'L ' + fmtNum(x1) + ' ' + fmtNum(y1 - p) + ' ' + br + ' ' +
+      'L ' + fmtNum(x0 + p) + ' ' + fmtNum(y1) + ' ' + bl + ' ' +
+      'L ' + fmtNum(x0) + ' ' + fmtNum(y0 + p) + ' ' + tl + ' Z'
     );
   }
 
-  function buildBorderMaskUrl(w, h, path, bw) {
-    var sw = (bw * 2).toFixed(2);
+  function buildBorderMaskUrl(w, h, strokePath, strokeWidth) {
+    var sw = strokeWidth.toFixed(2);
     var W = fmtNum(w);
     var H = fmtNum(h);
     var svg =
       '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H +
-      '" viewBox="0 0 ' + W + ' ' + H + '"><path d="' + path +
+      '" viewBox="0 0 ' + W + ' ' + H + '"><path d="' + strokePath +
       '" fill="none" stroke="#fff" stroke-width="' + sw + '"/></svg>';
     var encoded = svg
       .replace(/</g, '%3C')
@@ -364,6 +375,24 @@
       .replace(/#/g, '%23')
       .replace(/"/g, '%27');
     return 'url("data:image/svg+xml,' + encoded + '")';
+  }
+
+  function getExactBorderBox(el, cs, box) {
+    if (box && box.w > 0 && box.h > 0) {
+      bezierBoxCache.set(el, box);
+      return box;
+    }
+    var cached = bezierBoxCache.get(el);
+    if (cached && cached.w > 0 && cached.h > 0) {
+      return cached;
+    }
+    if (!cs.transform || cs.transform === 'none') {
+      var rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        return { w: rect.width, h: rect.height };
+      }
+    }
+    return { w: el.offsetWidth, h: el.offsetHeight };
   }
 
   function parseRadiusPx(raw, w, h) {
@@ -388,25 +417,26 @@
     return false;
   }
 
-  function updateBezierElement(el) {
+  function updateBezierElement(el, box) {
     if (shouldSkipBezier(el)) return;
-    var w = el.offsetWidth;
-    var h = el.offsetHeight;
+    var cs = window.getComputedStyle(el);
+    var dim = getExactBorderBox(el, cs, box);
+    var w = dim.w;
+    var h = dim.h;
     if (w < 2 || h < 2) return;
 
-    var cs = window.getComputedStyle(el);
     var r = parseRadiusPx(cs.borderTopLeftRadius, w, h);
     if (r <= 0.25) return;
 
     var useBeforeClip = el.classList.contains('avatar-ring') || el.classList.contains('swatch-btn');
     var isReplaced = el.tagName === 'IMG' || el.tagName === 'INPUT';
-    var bw = parseFloat(cs.borderTopWidth) || 0;
+    var rawBw = parseFloat(cs.borderTopWidth) || 0;
     var bStyle = cs.borderTopStyle;
     var bColor = cs.borderTopColor;
     var hasBorder = (
       !useBeforeClip &&
       !isReplaced &&
-      bw > 0 &&
+      rawBw > 0 &&
       bStyle !== 'none' &&
       (
         el.classList.contains('sq-has-border') ||
@@ -417,16 +447,16 @@
     );
 
     var key = (
-      (Math.round(w * 2) / 2) + '|' +
-      (Math.round(h * 2) / 2) + '|' +
-      (Math.round(r * 2) / 2) + '|' +
-      bw + '|' + (hasBorder ? 1 : 0)
+      Math.round(w * 20) + '|' +
+      Math.round(h * 20) + '|' +
+      Math.round(r * 20) + '|' +
+      Math.round(rawBw * 20) + '|' + (hasBorder ? 1 : 0)
     );
     if (bezierCache.get(el) === key) return;
     bezierCache.set(el, key);
 
-    var path = buildCubicBezierRectPath(w, h, r, BEZIER_SMOOTHING);
-    el.style.setProperty('--sq-clip', "path('" + path + "')");
+    var clipPath = buildCubicBezierRectPath(w, h, r, BEZIER_SMOOTHING, 0);
+    el.style.setProperty('--sq-clip', "path('" + clipPath + "')");
 
     if (useBeforeClip) {
       el.classList.add('sq-before-clipped');
@@ -436,8 +466,13 @@
     el.classList.add('sq-clipped');
 
     if (hasBorder) {
-      el.style.setProperty('--sq-bw', bw + 'px');
-      el.style.setProperty('--sq-border-mask', buildBorderMaskUrl(w, h, path, bw));
+      var strokeW = Math.max(rawBw, 1.05);
+      var inset = strokeW / 2 + 0.35;
+      var strokePath = buildCubicBezierRectPath(w, h, r, BEZIER_SMOOTHING, inset);
+      el.style.setProperty('--sq-bw-raw', rawBw + 'px');
+      el.style.setProperty('--sq-w', fmtNum(w) + 'px');
+      el.style.setProperty('--sq-h', fmtNum(h) + 'px');
+      el.style.setProperty('--sq-border-mask', buildBorderMaskUrl(w, h, strokePath, strokeW));
       el.classList.add('sq-has-border');
     } else if (el.classList.contains('sq-has-border')) {
       el.classList.remove('sq-has-border');
@@ -448,7 +483,15 @@
     if (bezierObserver || !window.ResizeObserver) return bezierObserver;
     bezierObserver = new ResizeObserver(function (entries) {
       for (var i = 0; i < entries.length; i++) {
-        updateBezierElement(entries[i].target);
+        var entry = entries[i];
+        var box = null;
+        if (entry.borderBoxSize) {
+          var bbs = entry.borderBoxSize.length !== undefined ? entry.borderBoxSize[0] : entry.borderBoxSize;
+          if (bbs && bbs.inlineSize > 0 && bbs.blockSize > 0) {
+            box = { w: bbs.inlineSize, h: bbs.blockSize };
+          }
+        }
+        updateBezierElement(entry.target, box);
       }
     });
     return bezierObserver;

@@ -1734,6 +1734,8 @@ html[data-theme="dark"] .detail-hero {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
   border-radius: 22px;
 }
 
@@ -2920,7 +2922,10 @@ html.theme-transitioning .sq-has-border::after {
 .sq-has-border::after {
   content: "";
   position: absolute;
-  inset: calc(var(--sq-bw, 1px) * -1);
+  top: calc(var(--sq-bw-raw, 1px) * -1);
+  left: calc(var(--sq-bw-raw, 1px) * -1);
+  width: var(--sq-w, calc(100% + var(--sq-bw-raw, 1px) * 2));
+  height: var(--sq-h, calc(100% + var(--sq-bw-raw, 1px) * 2));
   pointer-events: none;
   z-index: 6;
   background-color: var(--sq-border-color, var(--md-outline-variant));
